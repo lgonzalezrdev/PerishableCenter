@@ -1,5 +1,5 @@
 param(
-    [string]$BaseUrl = 'http://localhost:5080'
+    [string]$BaseUrl = 'https://localhost:7161'
 )
 
 $ErrorActionPreference = 'Stop'
