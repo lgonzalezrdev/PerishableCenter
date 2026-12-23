@@ -6,7 +6,10 @@ internal static class ReporteEndpoints
 {
     public static void MapReportes(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/reportes/pedidos", ConsultarPedidos);
+        endpoints.MapGet("/reportes/pedidos", ConsultarPedidos)
+            .WithTags("Reportes")
+            .Produces<FilaReportePedidos[]>()
+            .ProducesValidationProblem();
     }
 
     private static IResult ConsultarPedidos(

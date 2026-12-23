@@ -1,6 +1,6 @@
 # Perishable Center
 
-API de pedidos e inventario y ejercicio de optimización de un reporte en SQL Server. La solución usa ASP.NET Core Minimal API y EF Core, con proyectos separados para Dominio, Aplicación, Infraestructura y API.
+API de pedidos e inventario y ejercicio de optimización de un reporte en SQL Server. La solución usa ASP.NET Core Minimal API y EF Core, con proyectos separados para Dominio, Aplicación, Infraestructura y API. Incluye Swagger UI y un cliente de consola para probar ambos ejercicios.
 
 ## Requisitos
 
@@ -21,10 +21,23 @@ SqlLocalDB start MSSQLLocalDB
 sqlcmd -S $servidor -E -C -b -i .\database\001_CrearBaseLocal.sql
 dotnet ef database update --project .\PerishableCenter.Infraestructura --startup-project .\PerishableCenter.Api
 
-dotnet run --project .\PerishableCenter.Api --no-launch-profile -- --urls http://localhost:5080
+dotnet run --project .\PerishableCenter.Api --launch-profile http -- --urls http://localhost:5080
 ```
 
 Instala `dotnet-ef` solo si aún no tienes la versión indicada. La migración crea el esquema de `perishable_center_db` y carga Manzana (10 unidades) y Pera (20 unidades). La API se puede iniciar con esta base; la base del reporte se prepara por separado.
+
+### Probar desde Swagger UI o la consola
+
+- **Swagger UI:** abre [`http://localhost:5080/swagger`](http://localhost:5080/swagger), elige un endpoint y usa **Try it out** → **Execute**. El perfil `http` habilita el entorno `Development`, donde está disponible Swagger.
+- **Consola:** con la API en ejecución, abre otra terminal en la raíz del repositorio y ejecuta:
+
+  ```powershell
+  dotnet run --project .\PerishableCenter.Consola
+  ```
+
+  El menú muestra productos y stock, ejecuta la demostración de inventario y permite consultar el reporte. La demo crea un producto con 10 unidades y dos pedidos de 7; muestra cuál se confirma, el stock tras confirmar (`3`), el stock tras cancelar (`10`) y los movimientos registrados. Cada ejecución deja sus registros de demostración en la base.
+
+  Si usas otro puerto, pasa la URL al cliente: `dotnet run --project .\PerishableCenter.Consola -- http://localhost:5264`.
 
 | Método y ruta | Operación |
 | --- | --- |
@@ -93,6 +106,8 @@ Invoke-RestMethod 'http://localhost:5080/reportes/pedidos?fechaInicio=2024-01-01
 ```
 
 `fechaInicio` y `fechaFin` son obligatorias (`yyyy-MM-dd`) e inclusivas. `idCliente`, `idCategoria` y `nombreCliente` son opcionales. `nombreCliente` mantiene la búsqueda por subcadena con los comodines de `LIKE`.
+
+Para ver el mismo ejemplo en la consola, elige **Consultar el reporte de pedidos**, acepta las fechas por defecto, indica `1` como ID del cliente y deja vacíos los demás filtros. La consola muestra hasta 20 detalles; en Swagger UI puedes consultar la respuesta completa.
 
 ### Línea base y optimización
 

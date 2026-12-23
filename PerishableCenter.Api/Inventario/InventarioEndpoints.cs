@@ -8,21 +8,25 @@ internal static class InventarioEndpoints
 {
     public static void MapInventario(this IEndpointRouteBuilder endpoints)
     {
-        RouteGroupBuilder productos = endpoints.MapGroup("/productos");
-        productos.MapGet("", ConsultarProductosAsync);
-        productos.MapGet("/{id:int}", ConsultarProductoAsync);
-        productos.MapPost("", RegistrarProductoAsync);
-        productos.MapPut("/{id:int}", ActualizarProductoAsync);
+        RouteGroupBuilder productos = endpoints.MapGroup("/productos").WithTags("Productos");
+        productos.MapGet("", ConsultarProductosAsync).Produces<List<ProductoRespuesta>>();
+        productos.MapGet("/{id:int}", ConsultarProductoAsync).Produces<ProductoRespuesta>().Produces(404);
+        productos.MapPost("", RegistrarProductoAsync).Produces<ProductoRespuesta>(201).ProducesValidationProblem();
+        productos.MapPut("/{id:int}", ActualizarProductoAsync)
+            .Produces<ProductoRespuesta>().Produces(404).ProducesValidationProblem();
 
-        RouteGroupBuilder pedidos = endpoints.MapGroup("/pedidos");
-        pedidos.MapPost("", RegistrarPedidoAsync);
-        pedidos.MapGet("/{id:int}", ConsultarPedidoAsync);
-        pedidos.MapPost("/{id:int}/confirmar", ConfirmarPedidoAsync);
-        pedidos.MapPost("/{id:int}/cancelar", CancelarPedidoAsync);
+        RouteGroupBuilder pedidos = endpoints.MapGroup("/pedidos").WithTags("Pedidos");
+        pedidos.MapPost("", RegistrarPedidoAsync).Produces<PedidoRespuesta>(201).ProducesValidationProblem();
+        pedidos.MapGet("/{id:int}", ConsultarPedidoAsync).Produces<PedidoRespuesta>().Produces(404);
+        pedidos.MapPost("/{id:int}/confirmar", ConfirmarPedidoAsync)
+            .Produces(204).Produces(404).Produces<ProblemDetails>(409);
+        pedidos.MapPost("/{id:int}/cancelar", CancelarPedidoAsync)
+            .Produces(204).Produces(404).Produces<ProblemDetails>(409);
 
-        RouteGroupBuilder inventario = endpoints.MapGroup("/inventario");
-        inventario.MapGet("/existencias/{productoId:int}", ConsultarExistenciaAsync);
-        inventario.MapGet("/movimientos", ConsultarMovimientosAsync);
+        RouteGroupBuilder inventario = endpoints.MapGroup("/inventario").WithTags("Inventario");
+        inventario.MapGet("/existencias/{productoId:int}", ConsultarExistenciaAsync)
+            .Produces<ExistenciaRespuesta>().Produces(404);
+        inventario.MapGet("/movimientos", ConsultarMovimientosAsync).Produces<List<MovimientoRespuesta>>();
     }
 
     private static async Task<IResult> ConsultarProductosAsync(IRepositorioInventario inventario, CancellationToken ct)
