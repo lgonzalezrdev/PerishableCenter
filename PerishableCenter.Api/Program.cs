@@ -7,6 +7,7 @@ using PerishableCenter.Dominio.Inventario;
 using PerishableCenter.Infraestructura;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+builder.Services.AddOpenApi();
 builder.Services.AgregarInfraestructura(builder.Configuration);
 builder.Services.AddScoped<ServicioPedidos>();
 builder.Services.AddScoped<ServicioProductos>();
@@ -17,7 +18,17 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 WebApplication app = builder.Build();
-app.MapGet("/", () => "Hello World!");
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseSwaggerUI(opciones =>
+    {
+        opciones.DocumentTitle = "Perishable Center — API";
+        opciones.SwaggerEndpoint("/openapi/v1.json", "Perishable Center v1");
+    });
+}
+
+app.MapGet("/", () => "Hello World!").ExcludeFromDescription();
 app.MapInventario();
 app.MapReportes();
 
