@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace PerishableCenter.Api.Persistencia.Migraciones
+namespace PerishableCenter.Infraestructura.Persistencia.Migraciones
 {
     /// <inheritdoc />
     public partial class InventarioInicial : Migration

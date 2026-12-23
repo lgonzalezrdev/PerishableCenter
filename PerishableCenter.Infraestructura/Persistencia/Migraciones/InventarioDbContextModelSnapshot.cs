@@ -3,20 +3,17 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using PerishableCenter.Api.Persistencia;
+using PerishableCenter.Infraestructura.Persistencia;
 
 #nullable disable
 
-namespace PerishableCenter.Api.Persistencia.Migraciones
+namespace PerishableCenter.Infraestructura.Persistencia.Migraciones
 {
     [DbContext(typeof(InventarioDbContext))]
-    [Migration("20261223205631_InventarioInicial")]
-    partial class InventarioInicial
+    partial class InventarioDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -25,7 +22,7 @@ namespace PerishableCenter.Api.Persistencia.Migraciones
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("PerishableCenter.Api.Persistencia.DetallePedido", b =>
+            modelBuilder.Entity("PerishableCenter.Dominio.Inventario.DetallePedido", b =>
                 {
                     b.Property<int>("PedidoId")
                         .HasColumnType("int");
@@ -50,7 +47,7 @@ namespace PerishableCenter.Api.Persistencia.Migraciones
                         });
                 });
 
-            modelBuilder.Entity("PerishableCenter.Api.Persistencia.MovimientoInventario", b =>
+            modelBuilder.Entity("PerishableCenter.Dominio.Inventario.MovimientoInventario", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -86,7 +83,7 @@ namespace PerishableCenter.Api.Persistencia.Migraciones
                         });
                 });
 
-            modelBuilder.Entity("PerishableCenter.Api.Persistencia.Pedido", b =>
+            modelBuilder.Entity("PerishableCenter.Dominio.Inventario.Pedido", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -105,7 +102,7 @@ namespace PerishableCenter.Api.Persistencia.Migraciones
                     b.ToTable("Pedidos");
                 });
 
-            modelBuilder.Entity("PerishableCenter.Api.Persistencia.Producto", b =>
+            modelBuilder.Entity("PerishableCenter.Dominio.Inventario.Producto", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -151,31 +148,31 @@ namespace PerishableCenter.Api.Persistencia.Migraciones
                         });
                 });
 
-            modelBuilder.Entity("PerishableCenter.Api.Persistencia.DetallePedido", b =>
+            modelBuilder.Entity("PerishableCenter.Dominio.Inventario.DetallePedido", b =>
                 {
-                    b.HasOne("PerishableCenter.Api.Persistencia.Pedido", null)
+                    b.HasOne("PerishableCenter.Dominio.Inventario.Pedido", null)
                         .WithMany("Detalles")
                         .HasForeignKey("PedidoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PerishableCenter.Api.Persistencia.Producto", null)
+                    b.HasOne("PerishableCenter.Dominio.Inventario.Producto", null)
                         .WithMany()
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PerishableCenter.Api.Persistencia.MovimientoInventario", b =>
+            modelBuilder.Entity("PerishableCenter.Dominio.Inventario.MovimientoInventario", b =>
                 {
-                    b.HasOne("PerishableCenter.Api.Persistencia.DetallePedido", null)
+                    b.HasOne("PerishableCenter.Dominio.Inventario.DetallePedido", null)
                         .WithMany()
                         .HasForeignKey("PedidoId", "ProductoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PerishableCenter.Api.Persistencia.Pedido", b =>
+            modelBuilder.Entity("PerishableCenter.Dominio.Inventario.Pedido", b =>
                 {
                     b.Navigation("Detalles");
                 });

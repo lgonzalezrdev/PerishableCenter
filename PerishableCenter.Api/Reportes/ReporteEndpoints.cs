@@ -1,4 +1,4 @@
-using PerishableCenter.Api.Persistencia;
+using PerishableCenter.Aplicacion.Reportes;
 
 namespace PerishableCenter.Api.Reportes;
 
@@ -10,7 +10,7 @@ internal static class ReporteEndpoints
     }
 
     private static IResult ConsultarPedidos(
-        [AsParameters] ReportePedidosSolicitud solicitud, RepositorioReportePedidos repositorio, CancellationToken ct)
+        [AsParameters] ReportePedidosSolicitud solicitud, IRepositorioReportePedidos repositorio, CancellationToken ct)
     {
         Dictionary<string, string[]> errores = [];
         if (solicitud.FechaFin < solicitud.FechaInicio)
@@ -23,8 +23,13 @@ internal static class ReporteEndpoints
             errores["nombreCliente"] = ["Indique un nombre de hasta 150 caracteres."];
         }
 
-        return errores.Count > 0
-            ? Results.ValidationProblem(errores)
-            : Results.Ok(repositorio.ConsultarPedidosAsync(solicitud, ct));
+        if (errores.Count > 0)
+        {
+            return Results.ValidationProblem(errores);
+        }
+
+        FiltroReportePedidos filtro = new(
+            solicitud.FechaInicio, solicitud.FechaFin, solicitud.IdCliente, solicitud.IdCategoria, solicitud.NombreCliente);
+        return Results.Ok(repositorio.ConsultarPedidosAsync(filtro, ct));
     }
 }

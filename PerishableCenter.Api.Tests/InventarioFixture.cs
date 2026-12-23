@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using PerishableCenter.Api.Persistencia;
+using PerishableCenter.Infraestructura.Persistencia;
 using Xunit;
 
 namespace PerishableCenter.Api.Tests;

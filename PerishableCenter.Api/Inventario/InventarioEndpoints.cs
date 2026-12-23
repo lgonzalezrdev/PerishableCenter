@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PerishableCenter.Api.Persistencia;
+using PerishableCenter.Aplicacion.Inventario;
+using PerishableCenter.Dominio.Inventario;
 
 namespace PerishableCenter.Api.Inventario;
 
@@ -25,124 +25,56 @@ internal static class InventarioEndpoints
         inventario.MapGet("/movimientos", ConsultarMovimientosAsync);
     }
 
-    private static async Task<IResult> ConsultarProductosAsync(InventarioDbContext db, CancellationToken ct)
+    private static async Task<IResult> ConsultarProductosAsync(IRepositorioInventario inventario, CancellationToken ct)
     {
-        List<ProductoRespuesta> productos = await db.Productos.OrderBy(producto => producto.Id)
-            .Select(producto => new ProductoRespuesta(producto.Id, producto.Nombre, producto.Precio, producto.Stock))
-            .ToListAsync(ct);
-        return Results.Ok(productos);
+        List<Producto> productos = await inventario.ConsultarProductosAsync(ct);
+        return Results.Ok(productos.ConvertAll(CrearProductoRespuesta));
     }
 
-    private static async Task<IResult> ConsultarProductoAsync(int id, InventarioDbContext db, CancellationToken ct)
+    private static async Task<IResult> ConsultarProductoAsync(int id, IRepositorioInventario inventario, CancellationToken ct)
     {
-        ProductoRespuesta? producto = await db.Productos.Where(producto => producto.Id == id)
-            .Select(producto => new ProductoRespuesta(producto.Id, producto.Nombre, producto.Precio, producto.Stock))
-            .SingleOrDefaultAsync(ct);
-        return producto is null ? Results.NotFound() : Results.Ok(producto);
+        Producto? producto = await inventario.ConsultarProductoAsync(id, ct);
+        return producto is null ? Results.NotFound() : Results.Ok(CrearProductoRespuesta(producto));
     }
 
     private static async Task<IResult> RegistrarProductoAsync(
-        GuardarProductoSolicitud solicitud, InventarioDbContext db, CancellationToken ct)
+        GuardarProductoSolicitud solicitud, ServicioProductos servicio, CancellationToken ct)
     {
-        if (ValidarProducto(solicitud) is IResult error)
-        {
-            return error;
-        }
-
-        Producto producto = new()
-        {
-            Nombre = solicitud.Nombre!.Trim(),
-            Precio = solicitud.Precio!.Value,
-            Stock = solicitud.Stock!.Value
-        };
-        db.Productos.Add(producto);
-        await db.SaveChangesAsync(ct);
-        return Results.Created($"/productos/{producto.Id}",
-            new ProductoRespuesta(producto.Id, producto.Nombre, producto.Precio, producto.Stock));
+        ResultadoGuardarProducto resultado = await servicio.GuardarProductoAsync(
+            null, solicitud.Nombre, solicitud.Precio, solicitud.Stock, ct);
+        return resultado.Producto is Producto producto
+            ? Results.Created($"/productos/{producto.Id}", CrearProductoRespuesta(producto))
+            : ErrorValidacion(resultado.Error!.Campo, resultado.Error.Mensaje);
     }
 
     private static async Task<IResult> ActualizarProductoAsync(
-        int id, GuardarProductoSolicitud solicitud, InventarioDbContext db, CancellationToken ct)
+        int id, GuardarProductoSolicitud solicitud, ServicioProductos servicio, CancellationToken ct)
     {
-        if (ValidarProducto(solicitud) is IResult error)
+        ResultadoGuardarProducto resultado = await servicio.GuardarProductoAsync(
+            id, solicitud.Nombre, solicitud.Precio, solicitud.Stock, ct);
+        return resultado switch
         {
-            return error;
-        }
-
-        string nombre = solicitud.Nombre!.Trim();
-        decimal precio = solicitud.Precio!.Value;
-        int stock = solicitud.Stock!.Value;
-        int filas = await db.Productos.Where(producto => producto.Id == id).ExecuteUpdateAsync(
-            cambios => cambios.SetProperty(producto => producto.Nombre, nombre)
-                .SetProperty(producto => producto.Precio, precio)
-                .SetProperty(producto => producto.Stock, stock), ct);
-        return filas == 0 ? Results.NotFound() : Results.Ok(new ProductoRespuesta(id, nombre, precio, stock));
-    }
-
-    private static IResult? ValidarProducto(GuardarProductoSolicitud solicitud)
-    {
-        string? nombre = solicitud.Nombre?.Trim();
-        if (string.IsNullOrEmpty(nombre) || nombre.Length > 150)
-        {
-            return Results.ValidationProblem(new Dictionary<string, string[]>
-            {
-                ["nombre"] = ["Indique un nombre de hasta 150 caracteres."]
-            });
-        }
-
-        if (solicitud.Precio is not decimal precio || precio < 0 || precio > 9_999_999_999_999_999.99m
-            || decimal.Round(precio, 2) != precio)
-        {
-            return Results.ValidationProblem(new Dictionary<string, string[]>
-            {
-                ["precio"] = ["Indique un precio no negativo, con hasta 16 dígitos enteros y 2 decimales."]
-            });
-        }
-
-        if (solicitud.Stock is null or < 0)
-        {
-            return Results.ValidationProblem(new Dictionary<string, string[]>
-            {
-                ["stock"] = ["Indique un stock entero no negativo."]
-            });
-        }
-
-        return null;
+            { Error: ErrorProducto error } => ErrorValidacion(error.Campo, error.Mensaje),
+            { Producto: Producto producto } => Results.Ok(CrearProductoRespuesta(producto)),
+            _ => Results.NotFound()
+        };
     }
 
     private static async Task<IResult> RegistrarPedidoAsync(
         RegistrarPedidoSolicitud solicitud, ServicioPedidos servicio, CancellationToken ct)
     {
-        if (solicitud.Detalles is null || solicitud.Detalles.Count == 0)
-        {
-            return ErrorDetalles("Indique al menos un producto.");
-        }
-
-        Dictionary<int, int> cantidades = [];
-        foreach (DetallePedidoSolicitud? detalle in solicitud.Detalles)
-        {
-            if (detalle is null || detalle.ProductoId <= 0 || detalle.Cantidad <= 0)
-            {
-                return ErrorDetalles("Cada línea debe indicar un producto y una cantidad positiva.");
-            }
-
-            if (!cantidades.TryAdd(detalle.ProductoId, detalle.Cantidad))
-            {
-                return ErrorDetalles("Indique una única línea por producto.");
-            }
-        }
-
-        Pedido? pedido = await servicio.RegistrarPedidoAsync(cantidades, ct);
-        return pedido is null
-            ? ErrorDetalles("Uno o más productos no existen.")
-            : Results.Created($"/pedidos/{pedido.Id}", CrearPedidoRespuesta(pedido));
+        LineaPedido?[]? detalles = solicitud.Detalles?
+            .Select(detalle => detalle is null ? null : new LineaPedido(detalle.ProductoId, detalle.Cantidad))
+            .ToArray();
+        ResultadoRegistroPedido resultado = await servicio.RegistrarPedidoAsync(detalles, ct);
+        return resultado.Pedido is Pedido pedido
+            ? Results.Created($"/pedidos/{pedido.Id}", CrearPedidoRespuesta(pedido))
+            : ErrorValidacion("detalles", resultado.ErrorDetalles!);
     }
 
-    private static async Task<IResult> ConsultarPedidoAsync(int id, InventarioDbContext db, CancellationToken ct)
+    private static async Task<IResult> ConsultarPedidoAsync(int id, ServicioPedidos servicio, CancellationToken ct)
     {
-        Pedido? pedido = await db.Pedidos.AsNoTracking()
-            .Include(pedido => pedido.Detalles)
-            .SingleOrDefaultAsync(pedido => pedido.Id == id, ct);
+        Pedido? pedido = await servicio.ConsultarPedidoAsync(id, ct);
         return pedido is null ? Results.NotFound() : Results.Ok(CrearPedidoRespuesta(pedido));
     }
 
@@ -157,33 +89,25 @@ internal static class InventarioEndpoints
     }
 
     private static async Task<IResult> ConsultarExistenciaAsync(
-        int productoId, InventarioDbContext db, CancellationToken ct)
+        int productoId, IRepositorioInventario inventario, CancellationToken ct)
     {
-        ExistenciaRespuesta? existencia = await db.Productos.Where(producto => producto.Id == productoId)
-            .Select(producto => new ExistenciaRespuesta(producto.Id, producto.Stock))
-            .SingleOrDefaultAsync(ct);
-        return existencia is null ? Results.NotFound() : Results.Ok(existencia);
+        Existencia? existencia = await inventario.ConsultarExistenciaAsync(productoId, ct);
+        return existencia is null
+            ? Results.NotFound()
+            : Results.Ok(new ExistenciaRespuesta(existencia.ProductoId, existencia.Stock));
     }
 
     private static async Task<IResult> ConsultarMovimientosAsync(
-        int? productoId, int? pedidoId, InventarioDbContext db, CancellationToken ct)
+        int? productoId, int? pedidoId, IRepositorioInventario inventario, CancellationToken ct)
     {
-        IQueryable<MovimientoInventario> consulta = db.MovimientosInventario;
-        if (productoId.HasValue)
-        {
-            consulta = consulta.Where(movimiento => movimiento.ProductoId == productoId);
-        }
+        List<MovimientoInventario> movimientos = await inventario.ConsultarMovimientosAsync(productoId, pedidoId, ct);
+        return Results.Ok(movimientos.ConvertAll(movimiento => new MovimientoRespuesta(
+            movimiento.Id, movimiento.PedidoId, movimiento.ProductoId, movimiento.Tipo, movimiento.Cantidad, movimiento.Fecha)));
+    }
 
-        if (pedidoId.HasValue)
-        {
-            consulta = consulta.Where(movimiento => movimiento.PedidoId == pedidoId);
-        }
-
-        List<MovimientoRespuesta> movimientos = await consulta.OrderBy(movimiento => movimiento.Id)
-            .Select(movimiento => new MovimientoRespuesta(movimiento.Id, movimiento.PedidoId, movimiento.ProductoId,
-                movimiento.Tipo, movimiento.Cantidad, movimiento.Fecha))
-            .ToListAsync(ct);
-        return Results.Ok(movimientos);
+    private static ProductoRespuesta CrearProductoRespuesta(Producto producto)
+    {
+        return new ProductoRespuesta(producto.Id, producto.Nombre, producto.Precio, producto.Stock);
     }
 
     private static PedidoRespuesta CrearPedidoRespuesta(Pedido pedido)
@@ -194,9 +118,9 @@ internal static class InventarioEndpoints
             .ToList());
     }
 
-    private static IResult ErrorDetalles(string mensaje)
+    private static IResult ErrorValidacion(string campo, string mensaje)
     {
-        return Results.ValidationProblem(new Dictionary<string, string[]> { ["detalles"] = [mensaje] });
+        return Results.ValidationProblem(new Dictionary<string, string[]> { [campo] = [mensaje] });
     }
 
     private static IResult ResponderCambio(ResultadoCambioPedido resultado)

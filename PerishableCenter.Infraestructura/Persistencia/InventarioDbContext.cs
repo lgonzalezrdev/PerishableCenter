@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using PerishableCenter.Dominio.Inventario;
 
-namespace PerishableCenter.Api.Persistencia;
+namespace PerishableCenter.Infraestructura.Persistencia;
 
 internal sealed class InventarioDbContext(DbContextOptions<InventarioDbContext> options) : DbContext(options)
 {

@@ -1,10 +1,12 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
-using PerishableCenter.Api.Persistencia;
+using PerishableCenter.Dominio.Inventario;
 
-namespace PerishableCenter.Api.Inventario;
+namespace PerishableCenter.Aplicacion.Inventario;
 
-internal enum ResultadoCambioPedido
+public sealed record LineaPedido(int ProductoId, int Cantidad);
+
+public sealed record ResultadoRegistroPedido(Pedido? Pedido, string? ErrorDetalles);
+
+public enum ResultadoCambioPedido
 {
     Aplicado,
     NoEncontrado,
@@ -13,17 +15,34 @@ internal enum ResultadoCambioPedido
     StockFueraDeRango
 }
 
-internal sealed class ServicioPedidos(InventarioDbContext db)
+public sealed class ServicioPedidos(IRepositorioPedidos repositorio)
 {
-    public async Task<Pedido?> RegistrarPedidoAsync(Dictionary<int, int> cantidades, CancellationToken ct)
+    public async Task<ResultadoRegistroPedido> RegistrarPedidoAsync(
+        IReadOnlyList<LineaPedido?>? detalles, CancellationToken ct)
     {
-        int[] productosIds = cantidades.Keys.ToArray();
-        Dictionary<int, decimal> precios = await db.Productos
-            .Where(producto => productosIds.Contains(producto.Id))
-            .ToDictionaryAsync(producto => producto.Id, producto => producto.Precio, ct);
+        if (detalles is null || detalles.Count == 0)
+        {
+            return new(null, "Indique al menos un producto.");
+        }
+
+        Dictionary<int, int> cantidades = [];
+        foreach (LineaPedido? detalle in detalles)
+        {
+            if (detalle is null || detalle.ProductoId <= 0 || detalle.Cantidad <= 0)
+            {
+                return new(null, "Cada línea debe indicar un producto y una cantidad positiva.");
+            }
+
+            if (!cantidades.TryAdd(detalle.ProductoId, detalle.Cantidad))
+            {
+                return new(null, "Indique una única línea por producto.");
+            }
+        }
+
+        Dictionary<int, decimal> precios = await repositorio.ConsultarPreciosAsync(cantidades.Keys.ToArray(), ct);
         if (precios.Count != cantidades.Count)
         {
-            return null;
+            return new(null, "Uno o más productos no existen.");
         }
 
         Pedido pedido = new()
@@ -38,9 +57,13 @@ internal sealed class ServicioPedidos(InventarioDbContext db)
                     PrecioUnitario = precios[linea.Key]
                 }).ToList()
         };
-        db.Pedidos.Add(pedido);
-        await db.SaveChangesAsync(ct);
-        return pedido;
+        await repositorio.RegistrarPedidoAsync(pedido, ct);
+        return new(pedido, null);
+    }
+
+    public Task<Pedido?> ConsultarPedidoAsync(int id, CancellationToken ct)
+    {
+        return repositorio.ConsultarPedidoAsync(id, ct);
     }
 
     public Task<ResultadoCambioPedido> ConfirmarPedidoAsync(int id, CancellationToken ct)
@@ -56,26 +79,19 @@ internal sealed class ServicioPedidos(InventarioDbContext db)
     private async Task<ResultadoCambioPedido> CambiarEstadoAsync(
         int id, EstadoPedido nuevoEstado, CancellationToken ct)
     {
-        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(ct);
-
-        IQueryable<Pedido> pedido = db.Pedidos.Where(pedido => pedido.Id == id);
-        // La actualización condicional serializa los cambios sobre el mismo pedido.
-        int filas = await pedido.Where(pedido => pedido.Estado == EstadoPedido.Pendiente)
-            .ExecuteUpdateAsync(cambios => cambios.SetProperty(pedido => pedido.Estado, nuevoEstado), ct);
-
+        await using ITransaccionPedidos transaccion = await repositorio.IniciarTransaccionAsync(ct);
+        bool aplicado = await repositorio.IntentarCambiarEstadoAsync(id, EstadoPedido.Pendiente, nuevoEstado, ct);
         bool confirmar = nuevoEstado == EstadoPedido.Confirmado;
         bool restituir = false;
-        if (filas == 0 && !confirmar)
+        if (!aplicado && !confirmar)
         {
-            filas = await pedido.Where(pedido => pedido.Estado == EstadoPedido.Confirmado)
-                .ExecuteUpdateAsync(cambios => cambios.SetProperty(pedido => pedido.Estado, nuevoEstado), ct);
-            restituir = filas == 1;
+            aplicado = await repositorio.IntentarCambiarEstadoAsync(id, EstadoPedido.Confirmado, nuevoEstado, ct);
+            restituir = aplicado;
         }
 
-        if (filas == 0)
+        if (!aplicado)
         {
-            EstadoPedido? estadoActual = await pedido.Select(pedido => (EstadoPedido?)pedido.Estado)
-                .SingleOrDefaultAsync(ct);
+            EstadoPedido? estadoActual = await repositorio.ConsultarEstadoAsync(id, ct);
             return estadoActual switch
             {
                 null => ResultadoCambioPedido.NoEncontrado,
@@ -89,41 +105,31 @@ internal sealed class ServicioPedidos(InventarioDbContext db)
             ResultadoCambioPedido resultado = await AplicarMovimientosAsync(id, confirmar, ct);
             if (resultado != ResultadoCambioPedido.Aplicado)
             {
-                await transaction.RollbackAsync(ct);
                 return resultado;
             }
         }
 
-        await transaction.CommitAsync(ct);
+        await transaccion.ConfirmarAsync(ct);
         return ResultadoCambioPedido.Aplicado;
     }
 
     private async Task<ResultadoCambioPedido> AplicarMovimientosAsync(int pedidoId, bool confirmar, CancellationToken ct)
     {
         // Los pedidos con productos en común adquieren sus bloqueos en el mismo orden.
-        List<DetallePedido> detalles = await db.DetallesPedido.AsNoTracking()
-            .Where(detalle => detalle.PedidoId == pedidoId)
-            .OrderBy(detalle => detalle.ProductoId)
-            .ToListAsync(ct);
+        List<DetallePedido> detalles = await repositorio.ConsultarDetallesAsync(pedidoId, ct);
+        List<MovimientoInventario> movimientos = [];
         DateTimeOffset fecha = DateTimeOffset.UtcNow;
         TipoMovimiento tipo = confirmar ? TipoMovimiento.Salida : TipoMovimiento.Restitucion;
-        foreach (DetallePedido detalle in detalles)
+        foreach (DetallePedido detalle in detalles.OrderBy(detalle => detalle.ProductoId))
         {
             int cantidad = detalle.Cantidad;
             int ajuste = confirmar ? -cantidad : cantidad;
-            IQueryable<Producto> producto = db.Productos.Where(producto => producto.Id == detalle.ProductoId);
-            IQueryable<Producto> stockValido = confirmar
-                ? producto.Where(producto => producto.Stock >= cantidad)
-                : producto.Where(producto => producto.Stock <= int.MaxValue - cantidad);
-
-            int filas = await stockValido.ExecuteUpdateAsync(
-                cambios => cambios.SetProperty(producto => producto.Stock, producto => producto.Stock + ajuste), ct);
-            if (filas == 0)
+            if (!await repositorio.IntentarAjustarStockAsync(detalle.ProductoId, ajuste, ct))
             {
                 return confirmar ? ResultadoCambioPedido.StockInsuficiente : ResultadoCambioPedido.StockFueraDeRango;
             }
 
-            db.MovimientosInventario.Add(new MovimientoInventario
+            movimientos.Add(new MovimientoInventario
             {
                 PedidoId = pedidoId,
                 ProductoId = detalle.ProductoId,
@@ -133,7 +139,7 @@ internal sealed class ServicioPedidos(InventarioDbContext db)
             });
         }
 
-        await db.SaveChangesAsync(ct);
+        await repositorio.RegistrarMovimientosAsync(movimientos, ct);
         return ResultadoCambioPedido.Aplicado;
     }
 }

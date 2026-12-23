@@ -1,4 +1,4 @@
-using PerishableCenter.Api.Persistencia;
+using PerishableCenter.Dominio.Inventario;
 
 namespace PerishableCenter.Api.Inventario;
 

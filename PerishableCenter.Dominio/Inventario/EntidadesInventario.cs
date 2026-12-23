@@ -1,6 +1,6 @@
-namespace PerishableCenter.Api.Persistencia;
+namespace PerishableCenter.Dominio.Inventario;
 
-internal sealed class Producto
+public sealed class Producto
 {
     public int Id { get; set; }
     public required string Nombre { get; set; }
@@ -8,14 +8,14 @@ internal sealed class Producto
     public int Stock { get; set; }
 }
 
-internal enum EstadoPedido
+public enum EstadoPedido
 {
     Pendiente,
     Confirmado,
     Cancelado
 }
 
-internal sealed class Pedido
+public sealed class Pedido
 {
     public int Id { get; set; }
     public DateTimeOffset Fecha { get; set; }
@@ -23,7 +23,7 @@ internal sealed class Pedido
     public List<DetallePedido> Detalles { get; set; } = [];
 }
 
-internal sealed class DetallePedido
+public sealed class DetallePedido
 {
     public int PedidoId { get; set; }
     public int ProductoId { get; set; }
@@ -31,13 +31,13 @@ internal sealed class DetallePedido
     public decimal PrecioUnitario { get; set; }
 }
 
-internal enum TipoMovimiento
+public enum TipoMovimiento
 {
     Salida,
     Restitucion
 }
 
-internal sealed class MovimientoInventario
+public sealed class MovimientoInventario
 {
     public int Id { get; set; }
     public int PedidoId { get; set; }

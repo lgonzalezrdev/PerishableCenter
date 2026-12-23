@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PerishableCenter.Api.Inventario;
-using PerishableCenter.Api.Persistencia;
+using PerishableCenter.Dominio.Inventario;
 using Xunit;
 
 namespace PerishableCenter.Api.Tests;

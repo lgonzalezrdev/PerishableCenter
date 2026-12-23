@@ -1,17 +1,15 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.EntityFrameworkCore;
+using PerishableCenter.Aplicacion.Inventario;
 using PerishableCenter.Api.Inventario;
-using PerishableCenter.Api.Persistencia;
 using PerishableCenter.Api.Reportes;
+using PerishableCenter.Dominio.Inventario;
+using PerishableCenter.Infraestructura;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-string connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Falta la cadena de conexión DefaultConnection.");
-
-builder.Services.AddDbContext<InventarioDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AgregarInfraestructura(builder.Configuration);
 builder.Services.AddScoped<ServicioPedidos>();
-builder.Services.AddScoped<RepositorioReportePedidos>();
+builder.Services.AddScoped<ServicioProductos>();
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter<EstadoPedido>(JsonNamingPolicy.CamelCase));
