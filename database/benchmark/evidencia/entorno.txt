@@ -1,0 +1,11 @@
+﻿UTC: 2026-12-23T21:33:23.4944753Z
+Microsoft SQL Server 2025 (RTM-CU3) (KB5077896) - 17.0.4025.3 (X64)
+	Feb 25 2026 20:54:27
+	Copyright (C) 2025 Microsoft Corporation
+	Express Edition (64-bit) on Windows 10 Pro 10.0 <X64> (Build 26300: ) (Hypervisor)
+
+Compatibilidad: 170; Intercalacion: SQL_Latin1_General_CP1_CI_AS
+Repeticiones por caso y version: 3 (despues de un calentamiento)
+Linea base con las PK del esquema 001; optimizado despues de aplicar los indices 006.
+Duracion y CPU de QueryTimeStats; lecturas logicas de STATISTICS IO (incluye LOB).
+Planes reales de la primera repeticion; estadisticas del servidor de cada repeticion.
