@@ -5,31 +5,31 @@ API de pedidos e inventario y ejercicio de optimización de un reporte en SQL Se
 ## Requisitos
 
 - Windows con Windows PowerShell y el SDK de .NET 10 o posterior. La aplicación y las pruebas requieren el runtime de ASP.NET Core 10.
-- SQL Server 2025 Express LocalDB, instancia `MSSQLLocalDB`, y `sqlcmd` disponible en `PATH`. Los comandos usan autenticación integrada; el usuario debe poder crear bases de datos.
-- Herramienta `dotnet-ef` 10.0.16, la misma versión de EF Core que usa la solución.
+- SQL Server 2025 Express LocalDB, instancia `MSSQLLocalDB`, y `sqlcmd` disponible en `PATH` para poblar la base del reporte y ejecutar el benchmark. Los comandos usan autenticación integrada; el usuario debe poder crear bases de datos.
 
-Ejecuta los comandos desde la raíz del repositorio. Las conexiones por defecto están en [`PerishableCenter.Api/appsettings.json`](PerishableCenter.Api/appsettings.json). Para usar otra instancia, ajusta el servidor de los comandos y las variables `ConnectionStrings__DefaultConnection` y `ConnectionStrings__ReportePedidos`.
+Ejecuta los comandos desde la raíz del repositorio. La API y la consola usan las conexiones por defecto de [`PerishableCenter.Api/appsettings.json`](PerishableCenter.Api/appsettings.json). Para usar otra instancia, configura `ConnectionStrings__DefaultConnection` y `ConnectionStrings__ReportePedidos` tanto en la terminal de la consola como en la de la API.
 
 ## 1. Inventario
 
 ```powershell
 dotnet build .\PerishableCenter.sln
-dotnet tool install --global dotnet-ef --version 10.0.16
-
-$servidor = '(localdb)\MSSQLLocalDB'
+dotnet dev-certs https --trust
 SqlLocalDB start MSSQLLocalDB
-sqlcmd -S $servidor -E -C -b -i .\database\001_CrearBaseLocal.sql
-dotnet ef database update --project .\PerishableCenter.Infraestructura --startup-project .\PerishableCenter.Api
-
-dotnet run --project .\PerishableCenter.Api --launch-profile http -- --urls http://localhost:5080
+dotnet run --project .\PerishableCenter.Consola
 ```
 
-Instala `dotnet-ef` solo si aún no tienes la versión indicada. La migración crea el esquema de `perishable_center_db` y carga Manzana (10 unidades) y Pera (20 unidades). La API se puede iniciar con esta base; la base del reporte se prepara por separado.
+En la consola, elige **4. Aplicar las migraciones del inventario**. Esta opción funciona con la API apagada. En una base nueva, EF Core crea `perishable_center_db`, aplica el esquema y carga Manzana (10 unidades) y Pera (20 unidades). Repetir la opción solo aplica las migraciones pendientes.
+
+En otra terminal, inicia la API:
+
+```powershell
+dotnet run --project .\PerishableCenter.Api --launch-profile https
+```
 
 ### Probar desde Swagger UI o la consola
 
-- **Swagger UI:** abre [`http://localhost:5080/swagger`](http://localhost:5080/swagger), elige un endpoint y usa **Try it out** → **Execute**. El perfil `http` habilita el entorno `Development`, donde está disponible Swagger.
-- **Consola:** con la API en ejecución, abre otra terminal en la raíz del repositorio y ejecuta:
+- **Swagger UI:** abre [`https://localhost:7161/swagger`](https://localhost:7161/swagger), elige un endpoint y usa **Try it out** → **Execute**. El perfil `https` habilita el entorno `Development`, donde está disponible Swagger.
+- **Consola:** con la API en ejecución, usa la consola que abriste para migrar o vuelve a iniciarla:
 
   ```powershell
   dotnet run --project .\PerishableCenter.Consola
@@ -37,7 +37,7 @@ Instala `dotnet-ef` solo si aún no tienes la versión indicada. La migración c
 
   El menú muestra productos y stock, ejecuta la demostración de inventario y permite consultar el reporte. La demo crea un producto con 10 unidades y dos pedidos de 7; muestra cuál se confirma, el stock tras confirmar (`3`), el stock tras cancelar (`10`) y los movimientos registrados. Cada ejecución deja sus registros de demostración en la base.
 
-  Si usas otro puerto, pasa la URL al cliente: `dotnet run --project .\PerishableCenter.Consola -- http://localhost:5264`.
+  La consola se conecta por defecto a `https://localhost:7161`. Si usas otra dirección, pásala como argumento al cliente.
 
 | Método y ruta | Operación |
 | --- | --- |
@@ -52,7 +52,7 @@ Instala `dotnet-ef` solo si aún no tienes la versión indicada. La migración c
 Desde otra terminal, este ejemplo crea un producto con 10 unidades, confirma un pedido de 7 y después lo cancela:
 
 ```powershell
-$api = 'http://localhost:5080'
+$api = 'https://localhost:7161'
 $producto = Invoke-RestMethod -Method Post "$api/productos" -ContentType 'application/json' `
     -Body '{"nombre":"Naranja","precio":1.75,"stock":10}'
 $pedido = Invoke-RestMethod -Method Post "$api/pedidos" -ContentType 'application/json' `
@@ -72,7 +72,7 @@ Confirmar o cancelar actualiza estado, stock y movimientos en una misma transacc
 ```powershell
 dotnet test --solution .\PerishableCenter.sln
 
-# Con la API escuchando en el puerto 5080:
+# Con la API escuchando en https://localhost:7161:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\VerificarInventario.ps1
 ```
 
@@ -82,32 +82,17 @@ Las pruebas de integración crean y eliminan una base temporal. Pueden usar otra
 
 ### Preparar la base para la API
 
-Desde una terminal de PowerShell, ejecuta los scripts siguientes en orden. `002` reconstruye los datos sintéticos de `perishable_center_benchmark`: 20 000 clientes, 500 categorías, 50 000 productos, 200 000 pedidos y 1 000 000 de detalles.
-
-```powershell
-$servidor = '(localdb)\MSSQLLocalDB'
-$scripts = @(
-    '001_CrearBaseBenchmark.sql'
-    '002_GenerarDatosReferencia.sql'
-    '004_ReportePedidosLineaBase.sql'
-    '005_ReportePedidosOptimizado.sql'
-    '006_AplicarIndicesReporte.sql'
-)
-foreach ($script in $scripts) {
-    sqlcmd -S $servidor -E -C -b -i ".\database\benchmark\$script"
-    if ($LASTEXITCODE -ne 0) { throw "Falló $script" }
-}
-```
+En la consola, elige **5. Poblar la base de datos del reporte** y confirma con `s`. La opción usa `sqlcmd` y autenticación integrada para ejecutar los scripts `001`, `002`, `004`, `005` y `006`. Crea la base `perishable_center_benchmark` si aún no existe y reemplaza sus datos sintéticos: 20 000 clientes, 500 categorías, 50 000 productos, 200 000 pedidos y 1 000 000 de detalles. Puede ejecutarse con la API apagada.
 
 Con la API en ejecución, esta consulta devuelve 50 detalles para el cliente 1:
 
 ```powershell
-Invoke-RestMethod 'http://localhost:5080/reportes/pedidos?fechaInicio=2024-01-01&fechaFin=2025-12-31&idCliente=1'
+Invoke-RestMethod 'https://localhost:7161/reportes/pedidos?fechaInicio=2024-01-01&fechaFin=2025-12-31&idCliente=1'
 ```
 
 `fechaInicio` y `fechaFin` son obligatorias (`yyyy-MM-dd`) e inclusivas. `idCliente`, `idCategoria` y `nombreCliente` son opcionales. `nombreCliente` mantiene la búsqueda por subcadena con los comodines de `LIKE`.
 
-Para ver el mismo ejemplo en la consola, elige **Consultar el reporte de pedidos**, acepta las fechas por defecto, indica `1` como ID del cliente y deja vacíos los demás filtros. La consola muestra hasta 20 detalles; en Swagger UI puedes consultar la respuesta completa.
+Para ver el mismo ejemplo en la consola, elige **Consultar el reporte de pedidos**, acepta las fechas por defecto, indica `1` como ID del cliente y deja vacíos los demás filtros. Los pedidos sintéticos abarcan del `2024-01-01` al `2025-12-31`; un rango enteramente fuera de esas fechas no devuelve resultados. La consola muestra hasta 20 detalles; en Swagger UI puedes consultar la respuesta completa.
 
 ### Línea base y optimización
 

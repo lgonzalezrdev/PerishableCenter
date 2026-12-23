@@ -9,6 +9,13 @@ namespace PerishableCenter.Infraestructura;
 
 public static class RegistroInfraestructura
 {
+    public static async Task AplicarMigracionesInventarioAsync(this IServiceProvider servicios)
+    {
+        await using AsyncServiceScope alcance = servicios.CreateAsyncScope();
+        InventarioDbContext contexto = alcance.ServiceProvider.GetRequiredService<InventarioDbContext>();
+        await contexto.Database.MigrateAsync();
+    }
+
     public static void AgregarInfraestructura(this IServiceCollection servicios, IConfiguration configuracion)
     {
         string cadenaInventario = configuracion.GetConnectionString("DefaultConnection")

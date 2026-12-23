@@ -2,15 +2,17 @@ using System.Globalization;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Data.SqlClient;
 using PerishableCenter.Consola;
 
 Console.OutputEncoding = Encoding.UTF8;
-string direccion = args.Length == 0 ? "https://localhost:7161" : args[0];
+const string direccionPredeterminada = "https://localhost:7161";
+string direccion = args.Length == 0 ? direccionPredeterminada : args[0];
 if (args.Length > 1 || !Uri.TryCreate(direccion, UriKind.Absolute, out Uri? url)
     || url.Scheme is not ("http" or "https") || url.Host.Length == 0
     || url.Query.Length > 0 || url.Fragment.Length > 0)
 {
-    Console.Error.WriteLine("Uso: PerishableCenter.Consola [URL base de la API, por ejemplo https://localhost:7161]");
+    Console.Error.WriteLine($"Uso: PerishableCenter.Consola [URL base de la API, por ejemplo {direccionPredeterminada}]");
     return 1;
 }
 
@@ -23,7 +25,9 @@ while (true)
 
         1. Ver productos y existencias
         2. Demostrar la confirmación concurrente y la cancelación
-        3. Consultar el reporte de pedidos
+        3. Consultar el reporte de pedidos 
+        4. Aplicar las migraciones del inventario
+        5. Poblar la base de datos del reporte
         0. Salir
         """);
     try
@@ -39,6 +43,16 @@ while (true)
             case "3":
                 await MostrarReporteAsync(http);
                 break;
+            case "4":
+                await PreparacionBasesDatos.AplicarMigracionesInventarioAsync();
+                break;
+            case "5":
+                if (string.Equals(Leer("Se reemplazarán los datos de perishable_center_benchmark. ¿Continuar? [s/N]"),
+                    "s", StringComparison.OrdinalIgnoreCase))
+                {
+                    await PreparacionBasesDatos.PoblarReporteAsync();
+                }
+                break;
             case "0":
             case null:
                 return 0;
@@ -51,7 +65,8 @@ while (true)
     {
         Console.Error.WriteLine($"No se pudo comunicar con {http.BaseAddress}: {error.Message}");
     }
-    catch (Exception error) when (error is HttpRequestException or IOException or JsonException or InvalidDataException)
+    catch (Exception error) when (error is HttpRequestException or IOException or JsonException or InvalidDataException
+        or SqlException or InvalidOperationException or ArgumentException)
     {
         Console.Error.WriteLine($"No se pudo completar la operación: {error.Message}");
     }
@@ -85,17 +100,20 @@ static async Task MostrarProductosAsync(HttpClient http)
 
 static async Task MostrarReporteAsync(HttpClient http)
 {
-    string? inicio = Leer("Fecha inicial AAAA-MM-DD [2024-01-01]");
-    string? fin = Leer("Fecha final AAAA-MM-DD [2025-12-31]");
+    const string inicioDatosSinteticos = "2024-01-01";
+    const string finDatosSinteticos = "2025-12-31";
+    const string formato = "yyyy-MM-dd";
+    Console.WriteLine($"Los datos sintéticos del reporte abarcan del {inicioDatosSinteticos} al {finDatosSinteticos}.");
+    string? inicio = Leer($"Fecha inicial AAAA-MM-DD [{inicioDatosSinteticos}]");
+    string? fin = Leer($"Fecha final AAAA-MM-DD [{finDatosSinteticos}]");
     if (inicio is null || fin is null)
     {
         return;
     }
 
-    const string formato = "yyyy-MM-dd";
-    if (!DateOnly.TryParseExact(inicio.Length == 0 ? "2024-01-01" : inicio, formato,
+    if (!DateOnly.TryParseExact(inicio.Length == 0 ? inicioDatosSinteticos : inicio, formato,
             CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly fechaInicio)
-        || !DateOnly.TryParseExact(fin.Length == 0 ? "2025-12-31" : fin, formato,
+        || !DateOnly.TryParseExact(fin.Length == 0 ? finDatosSinteticos : fin, formato,
             CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly fechaFin)
         || fechaInicio > fechaFin)
     {
@@ -165,7 +183,9 @@ static async Task MostrarReporteAsync(HttpClient http)
         mostradas++;
     }
 
-    Console.WriteLine(mostradas == 0 ? "No hay detalles para esos filtros." : $"Detalles encontrados: {mostradas}");
+    Console.WriteLine(mostradas == 0
+        ? "No hay detalles para esas fechas y filtros. Para probar con los datos sintéticos, acepta las fechas por defecto y deja vacíos los filtros."
+        : $"Detalles encontrados: {mostradas}");
 }
 
 internal sealed record FilaReportePedidos(

@@ -7,4 +7,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../PerishableCenter.Infraestructura/PerishableCenter.Infraestructura.csproj" />
+    <None Include="../PerishableCenter.Api/appsettings.json" Link="appsettings.json"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../database/benchmark/*.sql" Link="benchmark/%(Filename)%(Extension)"
+          Exclude="../database/benchmark/003_ReportePedidosOriginal.sql;../database/benchmark/007_VerificarEquivalencia.sql"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
