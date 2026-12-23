@@ -21,3 +21,5 @@ app.MapGet("/", () => "Hello World!");
 app.MapInventario();
 
 app.Run();
+
+internal partial class Program { }
