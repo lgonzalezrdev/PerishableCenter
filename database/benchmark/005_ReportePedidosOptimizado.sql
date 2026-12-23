@@ -45,7 +45,8 @@ BEGIN
       AND (@IdCategoria IS NULL OR pr.IdCategoria = @IdCategoria)
       -- La busqueda por subcadena (y sus comodines LIKE) conserva la semantica original.
       AND (@NombreCliente IS NULL OR UPPER(c.Nombre) LIKE '%' + UPPER(@NombreCliente) + '%')
-    ORDER BY p.FechaPedido DESC, c.Nombre ASC
+    -- IdDetalle fija el orden de los empates sin cambiar las dos claves originales.
+    ORDER BY p.FechaPedido DESC, c.Nombre ASC, dp.IdDetalle ASC
     -- Permite eliminar filtros opcionales nulos y estimar con los valores actuales.
     OPTION (RECOMPILE);
 END;

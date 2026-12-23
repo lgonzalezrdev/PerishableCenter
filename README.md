@@ -97,7 +97,7 @@ Para ver el mismo ejemplo en la consola, elige **Consultar el reporte de pedidos
 ### Línea base y optimización
 
 - [`003`](database/benchmark/003_ReportePedidosOriginal.sql) conserva el procedimiento recibido. SQL Server rechaza su `ORDER BY` porque las claves de orden no aparecen en la proyección del `SELECT DISTINCT`. [`004`](database/benchmark/004_ReportePedidosLineaBase.sql) las incluye en una CTE y las oculta en la salida. Como `IdDetalle` identifica cada fila, esto no cambia la deduplicación.
-- [`005`](database/benchmark/005_ReportePedidosOptimizado.sql) compara directamente `FechaPedido` con los límites del rango, elimina el `DISTINCT` redundante, simplifica los filtros opcionales con `OPTION (RECOMPILE)` y sustituye `FORMAT` por `CONVERT` en los idiomas de sesión inglés de EE. UU. y español. Conserva `FORMAT` en los demás idiomas, donde el calendario puede alterar el resultado.
+- [`005`](database/benchmark/005_ReportePedidosOptimizado.sql) compara directamente `FechaPedido` con los límites del rango, elimina el `DISTINCT` redundante, simplifica los filtros opcionales con `OPTION (RECOMPILE)` y sustituye `FORMAT` por `CONVERT` en los idiomas de sesión inglés de EE. UU. y español. Conserva `FORMAT` en los demás idiomas, donde el calendario puede alterar el resultado. Mantiene el orden por fecha y nombre, con `IdDetalle` como desempate.
 - [`006`](database/benchmark/006_AplicarIndicesReporte.sql) agrega índices de pedidos por fecha y por cliente/fecha, de detalles por pedido y por producto, y de productos por categoría.
 
 ### Reproducir y consultar la evidencia
@@ -115,12 +115,14 @@ Medianas de tres ejecuciones en [SQL Server 2025 Express, compatibilidad 170](da
 
 | Caso | Filas | Duración base (ms) | Duración optimizada (ms) | Lecturas base | Lecturas optimizadas |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Año 2024 sin filtros | 500 690 | 3 791 | 2 306 | 5 140 | 2 356 205 |
-| Un solo día | 1 375 | 1 074 | 14 | 5 140 | 1 217 |
-| Cliente 1 | 50 | 1 209 | 0 | 5 140 | 248 |
-| Categoría 1 | 2 000 | 181 | 36 | 5 139 | 1 055 |
-| Nombre `cliente 0001` | 500 | 1 220 | 7 | 5 140 | 2 468 |
+| Año 2024 sin filtros | 500 690 | 3 980 | 2 188 | 5 140 | 4 745 |
+| Un solo día | 1 375 | 1 149 | 16 | 5 140 | 1 217 |
+| Cliente 1 | 50 | 1 263 | 0 | 5 140 | 248 |
+| Categoría 1 | 2 000 | 187 | 41 | 5 139 | 1 055 |
+| Nombre `cliente 0001` | 500 | 1 280 | 139 | 5 140 | 3 980 |
 
-`0 ms` es el valor registrado con resolución de milisegundos. Los casos selectivos redujeron tanto el tiempo como las lecturas. En el rango amplio, el tiempo bajó, pero las lecturas subieron: el [plan optimizado](database/benchmark/evidencia/optimizado-amplio.sqlplan) hace 100 138 búsquedas por pedido y 500 690 búsquedas en cada una de las tablas de productos y categorías, mientras que el [plan base](database/benchmark/evidencia/base-amplio.sqlplan) recorre sus índices agrupados una vez.
+`0 ms` es el valor registrado con resolución de milisegundos. En los cinco casos bajaron la duración y las lecturas lógicas frente a la línea base. En el rango amplio, antes del desempate, el optimizador eligió bucles anidados y repitió búsquedas en detalle, productos y categorías. Con el desempate, el [plan real optimizado](database/benchmark/evidencia/optimizado-amplio.sqlplan) recorre cada índice una vez, combina las filas mediante `Merge Join` y `Hash Match` y ordena el resultado al final.
+
+Las lecturas físicas directas, incluidas las LOB, fueron `0` en ambas versiones en las corridas medidas después del calentamiento. Los archivos `estadisticas-*.txt` registran por separado las lecturas anticipadas (`read-ahead reads`).
 
 La carpeta [`database/benchmark/evidencia/`](database/benchmark/evidencia/) contiene también los planes reales de los demás casos y las estadísticas de IO y tiempo de cada repetición.
