@@ -2,46 +2,46 @@
   <BatchSequence>
     <Batch>
       <Statements>
-        <StmtSimple StatementText="SELECT&#xA;        p.IdPedido,&#xA;        CONVERT(varchar(10), p.FechaPedido, 103) AS FechaPedido,&#xA;        c.IdCliente,&#xA;        UPPER(c.Nombre) AS NombreCliente,&#xA;        dp.IdDetalle,&#xA;        pr.IdProducto,&#xA;        pr.Nombre AS Producto,&#xA;        ca.Nombre AS Categoria,&#xA;        dp.Cantidad,&#xA;        dp.PrecioUnitario,&#xA;        CAST(dp.Cantidad * dp.PrecioUnitario AS decimal(18,2)) AS Total,&#xA;        CASE WHEN @PeriodoIso = 1 THEN CONVERT(nvarchar(7), p.FechaPedido, 126)&#xA;             ELSE FORMAT(p.FechaPedido, 'yyyy-MM') END AS Periodo&#xA;    FROM dbo.Pedidos p&#xA;    JOIN dbo.Clientes c ON c.IdCliente = p.IdCliente&#xA;    JOIN dbo.DetallePedido dp ON dp.IdPedido = p.IdPedido&#xA;    JOIN dbo.Productos pr ON pr.IdProducto = dp.IdProducto&#xA;    JOIN dbo.Categorias ca ON ca.IdCategoria = pr.IdCategoria&#xA;    WHERE p.FechaPedido &gt;= @FechaInicio&#xA;      AND p.FechaPedido &lt;= @FinInclusivo&#xA;      AND (@IdCliente IS NULL OR p.IdCliente = @IdCliente)&#xA;      AND (@IdCategoria IS NULL OR pr.IdCategoria = @IdCategoria)&#xA;      -- La busqueda por subcadena (y sus comodines LIKE) conserva la semantica original.&#xA;      AND (@NombreCliente IS NULL OR UPPER(c.Nombre) LIKE '%' + UPPER(@NombreCliente) + '%')&#xA;    ORDER BY p.FechaPedido DESC, c.Nombre ASC&#xA;    -- Permite eliminar filtros opcionales nulos y estimar con los valores actuales.&#xA;    OPTION (RECOMPILE)" StatementId="1" StatementCompId="6" StatementType="SELECT" StatementSqlHandle="0x09007D76B3C82564DC6D6208B04D83A7EA8A0000000000000000000000000000000000000000000000000000" DatabaseContextSettingsId="1" ParentObjectId="1461580245" StatementParameterizationType="0" RetrievedFromCache="false" StatementSubTreeCost="47.5993" StatementEstRows="90000" SecurityPolicyApplied="false" StatementOptmLevel="FULL" QueryHash="0xB43FDC08407C16EB" QueryPlanHash="0x4918D2880DC46DC2" CardinalityEstimationModelVersion="170">
+        <StmtSimple StatementText="SELECT&#xA;        p.IdPedido,&#xA;        CONVERT(varchar(10), p.FechaPedido, 103) AS FechaPedido,&#xA;        c.IdCliente,&#xA;        UPPER(c.Nombre) AS NombreCliente,&#xA;        dp.IdDetalle,&#xA;        pr.IdProducto,&#xA;        pr.Nombre AS Producto,&#xA;        ca.Nombre AS Categoria,&#xA;        dp.Cantidad,&#xA;        dp.PrecioUnitario,&#xA;        CAST(dp.Cantidad * dp.PrecioUnitario AS decimal(18,2)) AS Total,&#xA;        CASE WHEN @PeriodoIso = 1 THEN CONVERT(nvarchar(7), p.FechaPedido, 126)&#xA;             ELSE FORMAT(p.FechaPedido, 'yyyy-MM') END AS Periodo&#xA;    FROM dbo.Pedidos p&#xA;    JOIN dbo.Clientes c ON c.IdCliente = p.IdCliente&#xA;    JOIN dbo.DetallePedido dp ON dp.IdPedido = p.IdPedido&#xA;    JOIN dbo.Productos pr ON pr.IdProducto = dp.IdProducto&#xA;    JOIN dbo.Categorias ca ON ca.IdCategoria = pr.IdCategoria&#xA;    WHERE p.FechaPedido &gt;= @FechaInicio&#xA;      AND p.FechaPedido &lt;= @FinInclusivo&#xA;      AND (@IdCliente IS NULL OR p.IdCliente = @IdCliente)&#xA;      AND (@IdCategoria IS NULL OR pr.IdCategoria = @IdCategoria)&#xA;      -- La busqueda por subcadena (y sus comodines LIKE) conserva la semantica original.&#xA;      AND (@NombreCliente IS NULL OR UPPER(c.Nombre) LIKE '%' + UPPER(@NombreCliente) + '%')&#xA;    -- IdDetalle fija el orden de los empates sin cambiar las dos claves originales.&#xA;    ORDER BY p.FechaPedido DESC, c.Nombre ASC, dp.IdDetalle ASC&#xA;    -- Permite eliminar filtros opcionales nulos y estimar con los valores actuales.&#xA;    OPTION (RECOMPILE)" StatementId="1" StatementCompId="6" StatementType="SELECT" StatementSqlHandle="0x09002C4F37FD7DE775DAC7CFB588E7102D200000000000000000000000000000000000000000000000000000" DatabaseContextSettingsId="1" ParentObjectId="1461580245" StatementParameterizationType="0" RetrievedFromCache="false" StatementSubTreeCost="1026.61" StatementEstRows="90000" SecurityPolicyApplied="false" StatementOptmLevel="FULL" QueryHash="0x87820B1E755026E0" QueryPlanHash="0x478E0B773050F671" CardinalityEstimationModelVersion="170">
           <StatementSetOptions QUOTED_IDENTIFIER="true" ARITHABORT="false" CONCAT_NULL_YIELDS_NULL="true" ANSI_NULLS="true" ANSI_PADDING="true" ANSI_WARNINGS="true" NUMERIC_ROUNDABORT="false">
           </StatementSetOptions>
-          <QueryPlan DegreeOfParallelism="0" MemoryGrant="104576" NonParallelPlanReason="NoParallelPlansInDesktopOrExpressEdition" CachedPlanSize="104" CompileTime="6" CompileCPU="6" CompileMemory="1096">
+          <QueryPlan DegreeOfParallelism="0" MemoryGrant="375440" NonParallelPlanReason="NoParallelPlansInDesktopOrExpressEdition" CachedPlanSize="168" CompileTime="11" CompileCPU="11" CompileMemory="1320">
             <Warnings>
               <PlanAffectingConvert ConvertIssue="Cardinality Estimate" Expression="CONVERT(varchar(10),[p].[FechaPedido],103)">
               </PlanAffectingConvert>
               <PlanAffectingConvert ConvertIssue="Cardinality Estimate" Expression="CONVERT(nvarchar(7),[p].[FechaPedido],126)">
               </PlanAffectingConvert>
-              <MemoryGrantWarning GrantWarningKind="Excessive Grant" RequestedMemory="104576" GrantedMemory="104576" MaxUsedMemory="24">
+              <MemoryGrantWarning GrantWarningKind="Excessive Grant" RequestedMemory="375440" GrantedMemory="375440" MaxUsedMemory="4368">
               </MemoryGrantWarning>
             </Warnings>
-            <MemoryGrantInfo SerialRequiredMemory="512" SerialDesiredMemory="104576" RequiredMemory="512" DesiredMemory="104576" RequestedMemory="104576" GrantWaitTime="0" MaxQueryMemory="578008" GrantedMemory="104576" MaxUsedMemory="24">
+            <MemoryGrantInfo SerialRequiredMemory="2688" SerialDesiredMemory="714168" RequiredMemory="2688" DesiredMemory="714168" RequestedMemory="375440" GrantWaitTime="0" MaxQueryMemory="375440" GrantedMemory="375440" MaxUsedMemory="4368">
             </MemoryGrantInfo>
-            <OptimizerHardwareDependentProperties EstimatedAvailableMemoryGrant="201106" EstimatedPagesCached="100553" EstimatedAvailableDegreeOfParallelism="4" MaxCompileMemory="2140200">
+            <OptimizerHardwareDependentProperties EstimatedAvailableMemoryGrant="201106" EstimatedPagesCached="100553" EstimatedAvailableDegreeOfParallelism="4" MaxCompileMemory="1284560">
             </OptimizerHardwareDependentProperties>
             <OptimizerStatsUsage>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:53.65" ModificationCount="0" SamplingPercent="100" Statistics="[IX_Pedidos_FechaPedido]" Table="[Pedidos]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:18:08.06" ModificationCount="0" SamplingPercent="100" Statistics="[IX_Pedidos_FechaPedido]" Table="[Pedidos]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:53.78" ModificationCount="0" SamplingPercent="100" Statistics="[IX_Pedidos_IdCliente_FechaPedido]" Table="[Pedidos]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:18:08.19" ModificationCount="0" SamplingPercent="100" Statistics="[IX_Pedidos_IdCliente_FechaPedido]" Table="[Pedidos]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:23.74" ModificationCount="0" SamplingPercent="100" Statistics="[_WA_Sys_00000002_4F7CD00D]" Table="[Pedidos]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:17:36.13" ModificationCount="0" SamplingPercent="100" Statistics="[_WA_Sys_00000002_4F7CD00D]" Table="[Pedidos]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:23.67" ModificationCount="0" SamplingPercent="100" Statistics="[_WA_Sys_00000003_4F7CD00D]" Table="[Pedidos]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:17:36.05" ModificationCount="0" SamplingPercent="100" Statistics="[_WA_Sys_00000003_4F7CD00D]" Table="[Pedidos]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:24.08" ModificationCount="0" SamplingPercent="100" Statistics="[PK_Productos]" Table="[Productos]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:17:36.55" ModificationCount="0" SamplingPercent="100" Statistics="[PK_Productos]" Table="[Productos]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:55.18" ModificationCount="0" SamplingPercent="100" Statistics="[IX_DetallePedido_IdProducto]" Table="[DetallePedido]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:18:09.82" ModificationCount="0" SamplingPercent="100" Statistics="[IX_DetallePedido_IdProducto]" Table="[DetallePedido]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:24.10" ModificationCount="0" SamplingPercent="100" Statistics="[PK_Categorias]" Table="[Categorias]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:17:36.57" ModificationCount="0" SamplingPercent="100" Statistics="[PK_Categorias]" Table="[Categorias]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:23.74" ModificationCount="0" SamplingPercent="100" Statistics="[PK_Clientes]" Table="[Clientes]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:17:36.14" ModificationCount="0" SamplingPercent="100" Statistics="[PK_Clientes]" Table="[Clientes]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:54.18" ModificationCount="0" SamplingPercent="100" Statistics="[IX_Productos_IdCategoria]" Table="[Productos]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:18:08.62" ModificationCount="0" SamplingPercent="100" Statistics="[IX_Productos_IdCategoria]" Table="[Productos]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:54.16" ModificationCount="0" SamplingPercent="100" Statistics="[IX_DetallePedido_IdPedido]" Table="[DetallePedido]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:18:08.59" ModificationCount="0" SamplingPercent="100" Statistics="[IX_DetallePedido_IdPedido]" Table="[DetallePedido]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:21.21" ModificationCount="0" SamplingPercent="100" Statistics="[PK_Pedidos]" Table="[Pedidos]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:17:33.30" ModificationCount="0" SamplingPercent="100" Statistics="[PK_Pedidos]" Table="[Pedidos]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
-              <StatisticsInfo LastUpdate="2026-12-23T16:33:24.10" ModificationCount="0" SamplingPercent="100" Statistics="[_WA_Sys_00000002_4CA06362]" Table="[Productos]" Schema="[dbo]" Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]">
+              <StatisticsInfo LastUpdate="2026-12-23T17:17:36.57" ModificationCount="0" SamplingPercent="100" Statistics="[_WA_Sys_00000002_4CA06362]" Table="[Productos]" Schema="[dbo]" Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]">
               </StatisticsInfo>
             </OptimizerStatsUsage>
             <TraceFlags IsCompileTime="1">
@@ -52,29 +52,29 @@
               <TraceFlag Value="8017" Scope="Global">
               </TraceFlag>
             </TraceFlags>
-            <QueryTimeStats ElapsedTime="6" CpuTime="6">
+            <QueryTimeStats ElapsedTime="141" CpuTime="141">
             </QueryTimeStats>
-            <RelOp NodeId="0" PhysicalOp="Nested Loops" LogicalOp="Inner Join" EstimateRows="90000" EstimateIO="0" EstimateCPU="0.3762" AvgRowSize="4373" EstimatedTotalSubtreeCost="47.5993" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
+            <RelOp NodeId="0" PhysicalOp="Sort" LogicalOp="Sort" EstimateRows="90000" EstimateIO="1013.52" EstimateCPU="0.760223" AvgRowSize="4373" EstimatedTotalSubtreeCost="1026.61" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
               <OutputList>
-                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                 </ColumnReference>
-                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                 </ColumnReference>
-                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                 </ColumnReference>
-                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                 </ColumnReference>
-                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
+                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
                 </ColumnReference>
-                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
                 </ColumnReference>
-                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
+                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
                 </ColumnReference>
-                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
+                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
                 </ColumnReference>
-                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="Nombre">
+                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="Nombre">
                 </ColumnReference>
-                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="Nombre">
+                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="Nombre">
                 </ColumnReference>
                 <ColumnReference Column="Expr1005">
                 </ColumnReference>
@@ -85,36 +85,48 @@
                 <ColumnReference Column="Expr1008">
                 </ColumnReference>
               </OutputList>
+              <MemoryFractions Input="0.763254" Output="1">
+              </MemoryFractions>
               <RunTimeInformation>
-                <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="6" ActualCPUms="6" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row">
+                <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="140" ActualCPUms="140" ActualScans="0" ActualLogicalReads="0" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRebinds="1" ActualRewinds="0" ActualEndOfScans="1" ActualExecutions="1" InputMemoryGrant="285016" OutputMemoryGrant="372880" UsedMemoryGrant="96" ActualExecutionMode="Row">
                 </RunTimeCountersPerThread>
               </RunTimeInformation>
-              <NestedLoops Optimized="0">
-                <OuterReferences>
-                  <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdCategoria">
-                  </ColumnReference>
-                </OuterReferences>
-                <RelOp NodeId="1" PhysicalOp="Nested Loops" LogicalOp="Inner Join" EstimateRows="90000" EstimateIO="0" EstimateCPU="0.3762" AvgRowSize="4300" EstimatedTotalSubtreeCost="32.9879" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
+              <Sort Distinct="0">
+                <OrderBy>
+                  <OrderByColumn Ascending="0">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                    </ColumnReference>
+                  </OrderByColumn>
+                  <OrderByColumn Ascending="1">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                    </ColumnReference>
+                  </OrderByColumn>
+                  <OrderByColumn Ascending="1">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
+                    </ColumnReference>
+                  </OrderByColumn>
+                </OrderBy>
+                <RelOp NodeId="1" PhysicalOp="Hash Match" LogicalOp="Inner Join" EstimateRows="90000" EstimateIO="0" EstimateCPU="0.521175" AvgRowSize="4373" EstimatedTotalSubtreeCost="12.3203" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
                   <OutputList>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                     </ColumnReference>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                     </ColumnReference>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                     </ColumnReference>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                     </ColumnReference>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
                     </ColumnReference>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
                     </ColumnReference>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
                     </ColumnReference>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
                     </ColumnReference>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdCategoria">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="Nombre">
                     </ColumnReference>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="Nombre">
+                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="Nombre">
                     </ColumnReference>
                     <ColumnReference Column="Expr1005">
                     </ColumnReference>
@@ -125,34 +137,70 @@
                     <ColumnReference Column="Expr1008">
                     </ColumnReference>
                   </OutputList>
+                  <MemoryFractions Input="0.0167181" Output="0.00395795">
+                  </MemoryFractions>
                   <RunTimeInformation>
-                    <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="5" ActualCPUms="5" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row">
+                    <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="139" ActualCPUms="139" ActualScans="0" ActualLogicalReads="0" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualEndOfScans="1" ActualExecutions="1" InputMemoryGrant="7248" OutputMemoryGrant="2496" UsedMemoryGrant="640" ActualExecutionMode="Row">
                     </RunTimeCountersPerThread>
                   </RunTimeInformation>
-                  <NestedLoops Optimized="0" WithOrderedPrefetch="1">
-                    <OuterReferences>
-                      <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
+                  <Hash>
+                    <DefinedValues>
+                    </DefinedValues>
+                    <HashKeysBuild>
+                      <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="IdCategoria">
                       </ColumnReference>
-                      <ColumnReference Column="Expr1014">
+                    </HashKeysBuild>
+                    <HashKeysProbe>
+                      <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdCategoria">
                       </ColumnReference>
-                    </OuterReferences>
-                    <RelOp NodeId="3" PhysicalOp="Compute Scalar" LogicalOp="Compute Scalar" EstimateRows="90000" EstimateIO="0" EstimateCPU="0.009" AvgRowSize="4219" EstimatedTotalSubtreeCost="17.7077" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
+                    </HashKeysProbe>
+                    <RelOp NodeId="2" PhysicalOp="Clustered Index Scan" LogicalOp="Clustered Index Scan" EstimateRows="500" EstimatedRowsRead="500" EstimateIO="0.00386574" EstimateCPU="0.000707" AvgRowSize="90" EstimatedTotalSubtreeCost="0.00457274" TableCardinality="500" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
                       <OutputList>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="IdCategoria">
                         </ColumnReference>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="Nombre">
                         </ColumnReference>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                      </OutputList>
+                      <RunTimeInformation>
+                        <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="0" ActualCPUms="0" ActualScans="1" ActualLogicalReads="4" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRowsRead="500" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row">
+                        </RunTimeCountersPerThread>
+                      </RunTimeInformation>
+                      <IndexScan Ordered="0" ForcedIndex="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+                        <DefinedValues>
+                          <DefinedValue>
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="IdCategoria">
+                            </ColumnReference>
+                          </DefinedValue>
+                          <DefinedValue>
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="Nombre">
+                            </ColumnReference>
+                          </DefinedValue>
+                        </DefinedValues>
+                        <Object Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Categorias]" Index="[PK_Categorias]" Alias="[ca]" IndexKind="Clustered" Storage="RowStore">
+                        </Object>
+                      </IndexScan>
+                    </RelOp>
+                    <RelOp NodeId="3" PhysicalOp="Hash Match" LogicalOp="Inner Join" EstimateRows="90000" EstimateIO="0" EstimateCPU="2.86594" AvgRowSize="4300" EstimatedTotalSubtreeCost="11.7945" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
+                      <OutputList>
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                         </ColumnReference>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                         </ColumnReference>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                         </ColumnReference>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                         </ColumnReference>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
                         </ColumnReference>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                        </ColumnReference>
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
+                        </ColumnReference>
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
+                        </ColumnReference>
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdCategoria">
+                        </ColumnReference>
+                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="Nombre">
                         </ColumnReference>
                         <ColumnReference Column="Expr1005">
                         </ColumnReference>
@@ -163,82 +211,122 @@
                         <ColumnReference Column="Expr1008">
                         </ColumnReference>
                       </OutputList>
-                      <ComputeScalar>
+                      <MemoryFractions Input="0.365471" Output="0.0865239">
+                      </MemoryFractions>
+                      <RunTimeInformation>
+                        <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="138" ActualCPUms="138" ActualScans="0" ActualLogicalReads="0" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualEndOfScans="1" ActualExecutions="1" InputMemoryGrant="137248" OutputMemoryGrant="33272" UsedMemoryGrant="3608" ActualExecutionMode="Row">
+                        </RunTimeCountersPerThread>
+                      </RunTimeInformation>
+                      <Hash>
                         <DefinedValues>
-                          <DefinedValue>
-                            <ColumnReference Column="Expr1007">
-                            </ColumnReference>
-                            <ScalarOperator ScalarString="CONVERT(decimal(18,2),CONVERT_IMPLICIT(decimal(10,0),[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[DetallePedido].[Cantidad] as [dp].[Cantidad],0)*[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[DetallePedido].[PrecioUnitario] as [dp].[PrecioUnitario],0)">
-                              <Convert DataType="decimal" Precision="18" Scale="2" Style="0" Implicit="0">
-                                <ScalarOperator>
-                                  <Arithmetic Operation="MULT">
-                                    <ScalarOperator>
-                                      <Convert DataType="decimal" Precision="10" Scale="0" Style="0" Implicit="1">
-                                        <ScalarOperator>
-                                          <Identifier>
-                                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
-                                            </ColumnReference>
-                                          </Identifier>
-                                        </ScalarOperator>
-                                      </Convert>
-                                    </ScalarOperator>
-                                    <ScalarOperator>
-                                      <Identifier>
-                                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
-                                        </ColumnReference>
-                                      </Identifier>
-                                    </ScalarOperator>
-                                  </Arithmetic>
-                                </ScalarOperator>
-                              </Convert>
-                            </ScalarOperator>
-                          </DefinedValue>
                         </DefinedValues>
-                        <RelOp NodeId="4" PhysicalOp="Nested Loops" LogicalOp="Inner Join" EstimateRows="90000" EstimateIO="0" EstimateCPU="0.3762" AvgRowSize="4210" EstimatedTotalSubtreeCost="17.6987" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
+                        <HashKeysBuild>
+                          <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
+                          </ColumnReference>
+                        </HashKeysBuild>
+                        <HashKeysProbe>
+                          <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
+                          </ColumnReference>
+                        </HashKeysProbe>
+                        <RelOp NodeId="4" PhysicalOp="Index Scan" LogicalOp="Index Scan" EstimateRows="50000" EstimatedRowsRead="50000" EstimateIO="0.14831" EstimateCPU="0.055157" AvgRowSize="94" EstimatedTotalSubtreeCost="0.203467" TableCardinality="50000" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
                           <OutputList>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
                             </ColumnReference>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdCategoria">
                             </ColumnReference>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="Nombre">
                             </ColumnReference>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                          </OutputList>
+                          <RunTimeInformation>
+                            <RunTimeCountersPerThread Thread="0" ActualRows="50000" Batches="0" ActualElapsedms="5" ActualCPUms="5" ActualScans="1" ActualLogicalReads="199" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRowsRead="50000" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row">
+                            </RunTimeCountersPerThread>
+                          </RunTimeInformation>
+                          <IndexScan Ordered="0" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+                            <DefinedValues>
+                              <DefinedValue>
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
+                                </ColumnReference>
+                              </DefinedValue>
+                              <DefinedValue>
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdCategoria">
+                                </ColumnReference>
+                              </DefinedValue>
+                              <DefinedValue>
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="Nombre">
+                                </ColumnReference>
+                              </DefinedValue>
+                            </DefinedValues>
+                            <Object Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Productos]" Index="[IX_Productos_IdCategoria]" Alias="[pr]" IndexKind="NonClustered" Storage="RowStore">
+                            </Object>
+                          </IndexScan>
+                        </RelOp>
+                        <RelOp NodeId="5" PhysicalOp="Merge Join" LogicalOp="Inner Join" EstimateRows="90000" EstimateIO="0" EstimateCPU="2.1524" AvgRowSize="4219" EstimatedTotalSubtreeCost="8.7251" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
+                          <OutputList>
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                             </ColumnReference>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                             </ColumnReference>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                             </ColumnReference>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                             </ColumnReference>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
+                            </ColumnReference>
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
+                            </ColumnReference>
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                            </ColumnReference>
+                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
                             </ColumnReference>
                             <ColumnReference Column="Expr1005">
                             </ColumnReference>
                             <ColumnReference Column="Expr1006">
                             </ColumnReference>
+                            <ColumnReference Column="Expr1007">
+                            </ColumnReference>
                             <ColumnReference Column="Expr1008">
                             </ColumnReference>
                           </OutputList>
                           <RunTimeInformation>
-                            <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="5" ActualCPUms="5" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row">
+                            <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="115" ActualCPUms="115" ActualScans="0" ActualLogicalReads="0" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row">
                             </RunTimeCountersPerThread>
                           </RunTimeInformation>
-                          <NestedLoops Optimized="0" WithOrderedPrefetch="1">
-                            <OuterReferences>
-                              <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                          <Merge ManyToMany="0">
+                            <InnerSideJoinColumns>
+                              <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdPedido">
                               </ColumnReference>
-                              <ColumnReference Column="Expr1013">
+                            </InnerSideJoinColumns>
+                            <OuterSideJoinColumns>
+                              <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                               </ColumnReference>
-                            </OuterReferences>
+                            </OuterSideJoinColumns>
+                            <Residual>
+                              <ScalarOperator ScalarString="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[DetallePedido].[IdPedido] as [dp].[IdPedido]=[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[Pedidos].[IdPedido] as [p].[IdPedido]">
+                                <Compare CompareOp="EQ">
+                                  <ScalarOperator>
+                                    <Identifier>
+                                      <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdPedido">
+                                      </ColumnReference>
+                                    </Identifier>
+                                  </ScalarOperator>
+                                  <ScalarOperator>
+                                    <Identifier>
+                                      <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                                      </ColumnReference>
+                                    </Identifier>
+                                  </ScalarOperator>
+                                </Compare>
+                              </ScalarOperator>
+                            </Residual>
                             <RelOp NodeId="6" PhysicalOp="Sort" LogicalOp="Sort" EstimateRows="18000" EstimateIO="0.0112613" EstimateCPU="1.168" AvgRowSize="4188" EstimatedTotalSubtreeCost="2.53164" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
                               <OutputList>
-                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                                 </ColumnReference>
-                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                                 </ColumnReference>
-                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                                 </ColumnReference>
-                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                                 </ColumnReference>
                                 <ColumnReference Column="Expr1005">
                                 </ColumnReference>
@@ -247,32 +335,28 @@
                                 <ColumnReference Column="Expr1008">
                                 </ColumnReference>
                               </OutputList>
-                              <MemoryFractions Input="1" Output="1">
+                              <MemoryFractions Input="0.61781" Output="0.146264">
                               </MemoryFractions>
                               <RunTimeInformation>
-                                <RunTimeCountersPerThread Thread="0" ActualRows="100" Batches="0" ActualElapsedms="4" ActualCPUms="4" ActualScans="0" ActualLogicalReads="0" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRebinds="1" ActualRewinds="0" ActualEndOfScans="1" ActualExecutions="1" InputMemoryGrant="104576" OutputMemoryGrant="104192" UsedMemoryGrant="24" ActualExecutionMode="Row">
+                                <RunTimeCountersPerThread Thread="0" ActualRows="100" Batches="0" ActualElapsedms="5" ActualCPUms="5" ActualScans="0" ActualLogicalReads="0" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRebinds="1" ActualRewinds="0" ActualEndOfScans="1" ActualExecutions="1" InputMemoryGrant="230800" OutputMemoryGrant="54648" UsedMemoryGrant="24" ActualExecutionMode="Row">
                                 </RunTimeCountersPerThread>
                               </RunTimeInformation>
                               <Sort Distinct="0">
                                 <OrderBy>
-                                  <OrderByColumn Ascending="0">
-                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
-                                    </ColumnReference>
-                                  </OrderByColumn>
                                   <OrderByColumn Ascending="1">
-                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                                     </ColumnReference>
                                   </OrderByColumn>
                                 </OrderBy>
                                 <RelOp NodeId="7" PhysicalOp="Merge Join" LogicalOp="Inner Join" EstimateRows="18000" EstimateIO="0" EstimateCPU="0.43118" AvgRowSize="4188" EstimatedTotalSubtreeCost="1.35238" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
                                   <OutputList>
-                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                                     </ColumnReference>
-                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                                     </ColumnReference>
-                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                                     </ColumnReference>
-                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                                     </ColumnReference>
                                     <ColumnReference Column="Expr1005">
                                     </ColumnReference>
@@ -287,25 +371,25 @@
                                   </RunTimeInformation>
                                   <Merge ManyToMany="0">
                                     <InnerSideJoinColumns>
-                                      <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdCliente">
+                                      <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdCliente">
                                       </ColumnReference>
                                     </InnerSideJoinColumns>
                                     <OuterSideJoinColumns>
-                                      <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                                      <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                                       </ColumnReference>
                                     </OuterSideJoinColumns>
                                     <Residual>
-                                      <ScalarOperator ScalarString="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[Clientes].[IdCliente] as [c].[IdCliente]=[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[Pedidos].[IdCliente] as [p].[IdCliente]">
+                                      <ScalarOperator ScalarString="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[Clientes].[IdCliente] as [c].[IdCliente]=[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[Pedidos].[IdCliente] as [p].[IdCliente]">
                                         <Compare CompareOp="EQ">
                                           <ScalarOperator>
                                             <Identifier>
-                                              <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                                              <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                                               </ColumnReference>
                                             </Identifier>
                                           </ScalarOperator>
                                           <ScalarOperator>
                                             <Identifier>
-                                              <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdCliente">
+                                              <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdCliente">
                                               </ColumnReference>
                                             </Identifier>
                                           </ScalarOperator>
@@ -314,9 +398,9 @@
                                     </Residual>
                                     <RelOp NodeId="8" PhysicalOp="Compute Scalar" LogicalOp="Compute Scalar" EstimateRows="1800" EstimateIO="0" EstimateCPU="0.002" AvgRowSize="167" EstimatedTotalSubtreeCost="0.0820968" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
                                       <OutputList>
-                                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                                         </ColumnReference>
-                                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                                         </ColumnReference>
                                         <ColumnReference Column="Expr1006">
                                         </ColumnReference>
@@ -326,11 +410,11 @@
                                           <DefinedValue>
                                             <ColumnReference Column="Expr1006">
                                             </ColumnReference>
-                                            <ScalarOperator ScalarString="upper([perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[Clientes].[Nombre] as [c].[Nombre])">
+                                            <ScalarOperator ScalarString="upper([perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[Clientes].[Nombre] as [c].[Nombre])">
                                               <Intrinsic FunctionName="upper">
                                                 <ScalarOperator>
                                                   <Identifier>
-                                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                                                     </ColumnReference>
                                                   </Identifier>
                                                 </ScalarOperator>
@@ -340,9 +424,9 @@
                                         </DefinedValues>
                                         <RelOp NodeId="9" PhysicalOp="Clustered Index Scan" LogicalOp="Clustered Index Scan" EstimateRows="1800" EstimatedRowsRead="20000" EstimateIO="0.0579398" EstimateCPU="0.022157" AvgRowSize="90" EstimatedTotalSubtreeCost="0.0800968" TableCardinality="20000" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
                                           <OutputList>
-                                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                                             </ColumnReference>
-                                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                                             </ColumnReference>
                                           </OutputList>
                                           <RunTimeInformation>
@@ -352,24 +436,24 @@
                                           <IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
                                             <DefinedValues>
                                               <DefinedValue>
-                                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
+                                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="IdCliente">
                                                 </ColumnReference>
                                               </DefinedValue>
                                               <DefinedValue>
-                                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                                                 </ColumnReference>
                                               </DefinedValue>
                                             </DefinedValues>
-                                            <Object Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Index="[PK_Clientes]" Alias="[c]" IndexKind="Clustered" Storage="RowStore">
+                                            <Object Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Index="[PK_Clientes]" Alias="[c]" IndexKind="Clustered" Storage="RowStore">
                                             </Object>
                                             <Predicate>
-                                              <ScalarOperator ScalarString="upper([perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[Clientes].[Nombre] as [c].[Nombre]) like '%'+upper('cliente 0001')+'%'">
+                                              <ScalarOperator ScalarString="upper([perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[Clientes].[Nombre] as [c].[Nombre]) like '%'+upper('cliente 0001')+'%'">
                                                 <Intrinsic FunctionName="like">
                                                   <ScalarOperator>
                                                     <Intrinsic FunctionName="upper">
                                                       <ScalarOperator>
                                                         <Identifier>
-                                                          <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
+                                                          <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Clientes]" Alias="[c]" Column="Nombre">
                                                           </ColumnReference>
                                                         </Identifier>
                                                       </ScalarOperator>
@@ -414,11 +498,11 @@
                                     </RelOp>
                                     <RelOp NodeId="10" PhysicalOp="Compute Scalar" LogicalOp="Compute Scalar" EstimateRows="200000" EstimateIO="0" EstimateCPU="0.02" AvgRowSize="4034" EstimatedTotalSubtreeCost="0.645504" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
                                       <OutputList>
-                                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                                         </ColumnReference>
-                                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdCliente">
+                                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdCliente">
                                         </ColumnReference>
-                                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                                         </ColumnReference>
                                         <ColumnReference Column="Expr1005">
                                         </ColumnReference>
@@ -430,11 +514,11 @@
                                           <DefinedValue>
                                             <ColumnReference Column="Expr1005">
                                             </ColumnReference>
-                                            <ScalarOperator ScalarString="CONVERT(varchar(10),[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[Pedidos].[FechaPedido] as [p].[FechaPedido],103)">
+                                            <ScalarOperator ScalarString="CONVERT(varchar(10),[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[Pedidos].[FechaPedido] as [p].[FechaPedido],103)">
                                               <Convert DataType="varchar" Length="10" Style="103" Implicit="0">
                                                 <ScalarOperator>
                                                   <Identifier>
-                                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                                                     </ColumnReference>
                                                   </Identifier>
                                                 </ScalarOperator>
@@ -444,11 +528,11 @@
                                           <DefinedValue>
                                             <ColumnReference Column="Expr1008">
                                             </ColumnReference>
-                                            <ScalarOperator ScalarString="CONVERT(nvarchar(7),[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[Pedidos].[FechaPedido] as [p].[FechaPedido],126)">
+                                            <ScalarOperator ScalarString="CONVERT(nvarchar(7),[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[Pedidos].[FechaPedido] as [p].[FechaPedido],126)">
                                               <Convert DataType="nvarchar" Length="14" Style="126" Implicit="0">
                                                 <ScalarOperator>
                                                   <Identifier>
-                                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                                                     </ColumnReference>
                                                   </Identifier>
                                                 </ScalarOperator>
@@ -458,11 +542,11 @@
                                         </DefinedValues>
                                         <RelOp NodeId="11" PhysicalOp="Index Scan" LogicalOp="Index Scan" EstimateRows="200000" EstimatedRowsRead="200000" EstimateIO="0.405347" EstimateCPU="0.220157" AvgRowSize="23" EstimatedTotalSubtreeCost="0.625504" TableCardinality="200000" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
                                           <OutputList>
-                                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                                             </ColumnReference>
-                                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdCliente">
+                                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdCliente">
                                             </ColumnReference>
-                                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                                            <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                                             </ColumnReference>
                                           </OutputList>
                                           <RunTimeInformation>
@@ -472,28 +556,28 @@
                                           <IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
                                             <DefinedValues>
                                               <DefinedValue>
-                                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
+                                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
                                                 </ColumnReference>
                                               </DefinedValue>
                                               <DefinedValue>
-                                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdCliente">
+                                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdCliente">
                                                 </ColumnReference>
                                               </DefinedValue>
                                               <DefinedValue>
-                                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                                                 </ColumnReference>
                                               </DefinedValue>
                                             </DefinedValues>
-                                            <Object Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Index="[IX_Pedidos_IdCliente_FechaPedido]" Alias="[p]" IndexKind="NonClustered" Storage="RowStore">
+                                            <Object Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Index="[IX_Pedidos_IdCliente_FechaPedido]" Alias="[p]" IndexKind="NonClustered" Storage="RowStore">
                                             </Object>
                                             <Predicate>
-                                              <ScalarOperator ScalarString="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[Pedidos].[FechaPedido] as [p].[FechaPedido]&gt;='2024-01-01 00:00:00.0000000' AND [perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[Pedidos].[FechaPedido] as [p].[FechaPedido]&lt;='2025-12-31 23:59:59.9999999'">
+                                              <ScalarOperator ScalarString="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[Pedidos].[FechaPedido] as [p].[FechaPedido]&gt;='2024-01-01 00:00:00.0000000' AND [perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[Pedidos].[FechaPedido] as [p].[FechaPedido]&lt;='2025-12-31 23:59:59.9999999'">
                                                 <Logical Operation="AND">
                                                   <ScalarOperator>
                                                     <Compare CompareOp="GE">
                                                       <ScalarOperator>
                                                         <Identifier>
-                                                          <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                                                          <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                                                           </ColumnReference>
                                                         </Identifier>
                                                       </ScalarOperator>
@@ -507,7 +591,7 @@
                                                     <Compare CompareOp="LE">
                                                       <ScalarOperator>
                                                         <Identifier>
-                                                          <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
+                                                          <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="FechaPedido">
                                                           </ColumnReference>
                                                         </Identifier>
                                                       </ScalarOperator>
@@ -528,163 +612,105 @@
                                 </RelOp>
                               </Sort>
                             </RelOp>
-                            <RelOp NodeId="12" PhysicalOp="Index Seek" LogicalOp="Index Seek" EstimateRows="5" EstimatedRowsRead="5" EstimateIO="0.003125" EstimateCPU="0.0001625" AvgRowSize="28" EstimatedTotalSubtreeCost="14.7908" TableCardinality="1e+06" Parallel="0" EstimateRebinds="17999" EstimateRewinds="0" EstimatedExecutionMode="Row">
+                            <RelOp NodeId="12" PhysicalOp="Compute Scalar" LogicalOp="Compute Scalar" EstimateRows="1e+06" EstimateIO="0" EstimateCPU="0.1" AvgRowSize="41" EstimatedTotalSubtreeCost="4.04106" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
                               <OutputList>
-                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
                                 </ColumnReference>
-                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdPedido">
                                 </ColumnReference>
-                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
                                 </ColumnReference>
-                                <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                                </ColumnReference>
+                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
+                                </ColumnReference>
+                                <ColumnReference Column="Expr1007">
                                 </ColumnReference>
                               </OutputList>
-                              <RunTimeInformation>
-                                <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="0" ActualCPUms="0" ActualScans="100" ActualLogicalReads="302" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRowsRead="500" ActualEndOfScans="100" ActualExecutions="100" ActualExecutionMode="Row">
-                                </RunTimeCountersPerThread>
-                              </RunTimeInformation>
-                              <IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+                              <ComputeScalar>
                                 <DefinedValues>
                                   <DefinedValue>
-                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
+                                    <ColumnReference Column="Expr1007">
                                     </ColumnReference>
-                                  </DefinedValue>
-                                  <DefinedValue>
-                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
-                                    </ColumnReference>
-                                  </DefinedValue>
-                                  <DefinedValue>
-                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
-                                    </ColumnReference>
-                                  </DefinedValue>
-                                  <DefinedValue>
-                                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
-                                    </ColumnReference>
+                                    <ScalarOperator ScalarString="CONVERT(decimal(18,2),CONVERT_IMPLICIT(decimal(10,0),[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[DetallePedido].[Cantidad] as [dp].[Cantidad],0)*[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd].[dbo].[DetallePedido].[PrecioUnitario] as [dp].[PrecioUnitario],0)">
+                                      <Convert DataType="decimal" Precision="18" Scale="2" Style="0" Implicit="0">
+                                        <ScalarOperator>
+                                          <Arithmetic Operation="MULT">
+                                            <ScalarOperator>
+                                              <Convert DataType="decimal" Precision="10" Scale="0" Style="0" Implicit="1">
+                                                <ScalarOperator>
+                                                  <Identifier>
+                                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                                                    </ColumnReference>
+                                                  </Identifier>
+                                                </ScalarOperator>
+                                              </Convert>
+                                            </ScalarOperator>
+                                            <ScalarOperator>
+                                              <Identifier>
+                                                <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
+                                                </ColumnReference>
+                                              </Identifier>
+                                            </ScalarOperator>
+                                          </Arithmetic>
+                                        </ScalarOperator>
+                                      </Convert>
+                                    </ScalarOperator>
                                   </DefinedValue>
                                 </DefinedValues>
-                                <Object Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Index="[IX_DetallePedido_IdPedido]" Alias="[dp]" IndexKind="NonClustered" Storage="RowStore">
-                                </Object>
-                                <SeekPredicates>
-                                  <SeekPredicateNew>
-                                    <SeekKeys>
-                                      <Prefix ScanType="EQ">
-                                        <RangeColumns>
-                                          <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdPedido">
-                                          </ColumnReference>
-                                        </RangeColumns>
-                                        <RangeExpressions>
-                                          <ScalarOperator ScalarString="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[Pedidos].[IdPedido] as [p].[IdPedido]">
-                                            <Identifier>
-                                              <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Pedidos]" Alias="[p]" Column="IdPedido">
-                                              </ColumnReference>
-                                            </Identifier>
-                                          </ScalarOperator>
-                                        </RangeExpressions>
-                                      </Prefix>
-                                    </SeekKeys>
-                                  </SeekPredicateNew>
-                                </SeekPredicates>
-                              </IndexScan>
+                                <RelOp NodeId="13" PhysicalOp="Index Scan" LogicalOp="Index Scan" EstimateRows="1e+06" EstimatedRowsRead="1e+06" EstimateIO="2.8409" EstimateCPU="1.10016" AvgRowSize="32" EstimatedTotalSubtreeCost="3.94106" TableCardinality="1e+06" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
+                                  <OutputList>
+                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
+                                    </ColumnReference>
+                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdPedido">
+                                    </ColumnReference>
+                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
+                                    </ColumnReference>
+                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                                    </ColumnReference>
+                                    <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
+                                    </ColumnReference>
+                                  </OutputList>
+                                  <RunTimeInformation>
+                                    <RunTimeCountersPerThread Thread="0" ActualRows="961651" Batches="0" ActualElapsedms="78" ActualCPUms="78" ActualScans="1" ActualLogicalReads="3696" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRowsRead="961651" ActualEndOfScans="0" ActualExecutions="1" ActualExecutionMode="Row">
+                                    </RunTimeCountersPerThread>
+                                  </RunTimeInformation>
+                                  <IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+                                    <DefinedValues>
+                                      <DefinedValue>
+                                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdDetalle">
+                                        </ColumnReference>
+                                      </DefinedValue>
+                                      <DefinedValue>
+                                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdPedido">
+                                        </ColumnReference>
+                                      </DefinedValue>
+                                      <DefinedValue>
+                                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
+                                        </ColumnReference>
+                                      </DefinedValue>
+                                      <DefinedValue>
+                                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="Cantidad">
+                                        </ColumnReference>
+                                      </DefinedValue>
+                                      <DefinedValue>
+                                        <ColumnReference Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="PrecioUnitario">
+                                        </ColumnReference>
+                                      </DefinedValue>
+                                    </DefinedValues>
+                                    <Object Database="[perishable_center_evidencia_0370aa5d373043778311181dc76b37dd]" Schema="[dbo]" Table="[DetallePedido]" Index="[IX_DetallePedido_IdPedido]" Alias="[dp]" IndexKind="NonClustered" Storage="RowStore">
+                                    </Object>
+                                  </IndexScan>
+                                </RelOp>
+                              </ComputeScalar>
                             </RelOp>
-                          </NestedLoops>
+                          </Merge>
                         </RelOp>
-                      </ComputeScalar>
+                      </Hash>
                     </RelOp>
-                    <RelOp NodeId="13" PhysicalOp="Clustered Index Seek" LogicalOp="Clustered Index Seek" EstimateRows="1" EstimatedRowsRead="1" EstimateIO="0.003125" EstimateCPU="0.0001581" AvgRowSize="94" EstimatedTotalSubtreeCost="14.904" TableCardinality="50000" Parallel="0" EstimateRebinds="89997.9" EstimateRewinds="1.12175" EstimatedExecutionMode="Row">
-                      <OutputList>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
-                        </ColumnReference>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdCategoria">
-                        </ColumnReference>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="Nombre">
-                        </ColumnReference>
-                      </OutputList>
-                      <RunTimeInformation>
-                        <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="0" ActualCPUms="0" ActualScans="0" ActualLogicalReads="960" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRowsRead="500" ActualEndOfScans="0" ActualExecutions="500" ActualExecutionMode="Row">
-                        </RunTimeCountersPerThread>
-                      </RunTimeInformation>
-                      <IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
-                        <DefinedValues>
-                          <DefinedValue>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
-                            </ColumnReference>
-                          </DefinedValue>
-                          <DefinedValue>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdCategoria">
-                            </ColumnReference>
-                          </DefinedValue>
-                          <DefinedValue>
-                            <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="Nombre">
-                            </ColumnReference>
-                          </DefinedValue>
-                        </DefinedValues>
-                        <Object Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Index="[PK_Productos]" Alias="[pr]" IndexKind="Clustered" Storage="RowStore">
-                        </Object>
-                        <SeekPredicates>
-                          <SeekPredicateNew>
-                            <SeekKeys>
-                              <Prefix ScanType="EQ">
-                                <RangeColumns>
-                                  <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdProducto">
-                                  </ColumnReference>
-                                </RangeColumns>
-                                <RangeExpressions>
-                                  <ScalarOperator ScalarString="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[DetallePedido].[IdProducto] as [dp].[IdProducto]">
-                                    <Identifier>
-                                      <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[DetallePedido]" Alias="[dp]" Column="IdProducto">
-                                      </ColumnReference>
-                                    </Identifier>
-                                  </ScalarOperator>
-                                </RangeExpressions>
-                              </Prefix>
-                            </SeekKeys>
-                          </SeekPredicateNew>
-                        </SeekPredicates>
-                      </IndexScan>
-                    </RelOp>
-                  </NestedLoops>
+                  </Hash>
                 </RelOp>
-                <RelOp NodeId="14" PhysicalOp="Clustered Index Seek" LogicalOp="Clustered Index Seek" EstimateRows="1" EstimatedRowsRead="1" EstimateIO="0.003125" EstimateCPU="0.0001581" AvgRowSize="86" EstimatedTotalSubtreeCost="14.2353" TableCardinality="500" Parallel="0" EstimateRebinds="89820" EstimateRewinds="179" EstimatedExecutionMode="Row">
-                  <OutputList>
-                    <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="Nombre">
-                    </ColumnReference>
-                  </OutputList>
-                  <RunTimeInformation>
-                    <RunTimeCountersPerThread Thread="0" ActualRows="500" Batches="0" ActualElapsedms="0" ActualCPUms="0" ActualScans="0" ActualLogicalReads="1000" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRowsRead="500" ActualEndOfScans="0" ActualExecutions="500" ActualExecutionMode="Row">
-                    </RunTimeCountersPerThread>
-                  </RunTimeInformation>
-                  <IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
-                    <DefinedValues>
-                      <DefinedValue>
-                        <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="Nombre">
-                        </ColumnReference>
-                      </DefinedValue>
-                    </DefinedValues>
-                    <Object Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Categorias]" Index="[PK_Categorias]" Alias="[ca]" IndexKind="Clustered" Storage="RowStore">
-                    </Object>
-                    <SeekPredicates>
-                      <SeekPredicateNew>
-                        <SeekKeys>
-                          <Prefix ScanType="EQ">
-                            <RangeColumns>
-                              <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Categorias]" Alias="[ca]" Column="IdCategoria">
-                              </ColumnReference>
-                            </RangeColumns>
-                            <RangeExpressions>
-                              <ScalarOperator ScalarString="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896].[dbo].[Productos].[IdCategoria] as [pr].[IdCategoria]">
-                                <Identifier>
-                                  <ColumnReference Database="[perishable_center_evidencia_e2bf92c31cc141dcabf482412ffa3896]" Schema="[dbo]" Table="[Productos]" Alias="[pr]" Column="IdCategoria">
-                                  </ColumnReference>
-                                </Identifier>
-                              </ScalarOperator>
-                            </RangeExpressions>
-                          </Prefix>
-                        </SeekKeys>
-                      </SeekPredicateNew>
-                    </SeekPredicates>
-                  </IndexScan>
-                </RelOp>
-              </NestedLoops>
+              </Sort>
             </RelOp>
           </QueryPlan>
         </StmtSimple>

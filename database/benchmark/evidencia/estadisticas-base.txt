@@ -17,10 +17,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 3296 ms,  elapsed time = 3811 ms.
+   CPU time = 3375 ms,  elapsed time = 4180 ms.
 
  SQL Server Execution Times:
-   CPU time = 3296 ms,  elapsed time = 3812 ms.
+   CPU time = 3375 ms,  elapsed time = 4180 ms.
 
 Caso: amplio; repeticion: 2
 SQL Server parse and compile time:
@@ -41,10 +41,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 3188 ms,  elapsed time = 3733 ms.
+   CPU time = 3406 ms,  elapsed time = 3983 ms.
 
  SQL Server Execution Times:
-   CPU time = 3188 ms,  elapsed time = 3734 ms.
+   CPU time = 3406 ms,  elapsed time = 3984 ms.
 
 Caso: amplio; repeticion: 3
 SQL Server parse and compile time:
@@ -65,10 +65,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 3172 ms,  elapsed time = 3794 ms.
+   CPU time = 3391 ms,  elapsed time = 3926 ms.
 
  SQL Server Execution Times:
-   CPU time = 3172 ms,  elapsed time = 3795 ms.
+   CPU time = 3391 ms,  elapsed time = 3927 ms.
 
 Caso: dia_limite; repeticion: 1
 SQL Server parse and compile time:
@@ -89,10 +89,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 953 ms,  elapsed time = 1076 ms.
+   CPU time = 1015 ms,  elapsed time = 1183 ms.
 
  SQL Server Execution Times:
-   CPU time = 953 ms,  elapsed time = 1076 ms.
+   CPU time = 1015 ms,  elapsed time = 1183 ms.
 
 Caso: dia_limite; repeticion: 2
 SQL Server parse and compile time:
@@ -113,10 +113,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 1000 ms,  elapsed time = 1096 ms.
+   CPU time = 1063 ms,  elapsed time = 1152 ms.
 
  SQL Server Execution Times:
-   CPU time = 1000 ms,  elapsed time = 1096 ms.
+   CPU time = 1063 ms,  elapsed time = 1152 ms.
 
 Caso: dia_limite; repeticion: 3
 SQL Server parse and compile time:
@@ -137,10 +137,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 1015 ms,  elapsed time = 1060 ms.
+   CPU time = 1047 ms,  elapsed time = 1116 ms.
 
  SQL Server Execution Times:
-   CPU time = 1015 ms,  elapsed time = 1061 ms.
+   CPU time = 1047 ms,  elapsed time = 1116 ms.
 
 Caso: cliente; repeticion: 1
 SQL Server parse and compile time:
@@ -161,10 +161,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 1234 ms,  elapsed time = 1248 ms.
+   CPU time = 1157 ms,  elapsed time = 1257 ms.
 
  SQL Server Execution Times:
-   CPU time = 1234 ms,  elapsed time = 1248 ms.
+   CPU time = 1157 ms,  elapsed time = 1257 ms.
 
 Caso: cliente; repeticion: 2
 SQL Server parse and compile time:
@@ -185,10 +185,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 1125 ms,  elapsed time = 1211 ms.
+   CPU time = 1281 ms,  elapsed time = 1291 ms.
 
  SQL Server Execution Times:
-   CPU time = 1125 ms,  elapsed time = 1212 ms.
+   CPU time = 1281 ms,  elapsed time = 1291 ms.
 
 Caso: cliente; repeticion: 3
 SQL Server parse and compile time:
@@ -209,10 +209,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 1125 ms,  elapsed time = 1204 ms.
+   CPU time = 1203 ms,  elapsed time = 1266 ms.
 
  SQL Server Execution Times:
-   CPU time = 1125 ms,  elapsed time = 1204 ms.
+   CPU time = 1203 ms,  elapsed time = 1266 ms.
 
 Caso: categoria; repeticion: 1
 SQL Server parse and compile time:
@@ -233,10 +233,10 @@ Table 'Pedidos'. Scan count 1, logical reads 621, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 172 ms,  elapsed time = 182 ms.
+   CPU time = 187 ms,  elapsed time = 190 ms.
 
  SQL Server Execution Times:
-   CPU time = 172 ms,  elapsed time = 182 ms.
+   CPU time = 187 ms,  elapsed time = 190 ms.
 
 Caso: categoria; repeticion: 2
 SQL Server parse and compile time:
@@ -257,10 +257,10 @@ Table 'Pedidos'. Scan count 1, logical reads 621, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 187 ms,  elapsed time = 190 ms.
+   CPU time = 203 ms,  elapsed time = 196 ms.
 
  SQL Server Execution Times:
-   CPU time = 187 ms,  elapsed time = 190 ms.
+   CPU time = 203 ms,  elapsed time = 196 ms.
 
 Caso: categoria; repeticion: 3
 SQL Server parse and compile time:
@@ -281,10 +281,10 @@ Table 'Pedidos'. Scan count 1, logical reads 621, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 188 ms,  elapsed time = 183 ms.
+   CPU time = 188 ms,  elapsed time = 187 ms.
 
  SQL Server Execution Times:
-   CPU time = 188 ms,  elapsed time = 184 ms.
+   CPU time = 188 ms,  elapsed time = 187 ms.
 
 Caso: nombre; repeticion: 1
 SQL Server parse and compile time:
@@ -305,10 +305,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 1156 ms,  elapsed time = 1223 ms.
+   CPU time = 1218 ms,  elapsed time = 1314 ms.
 
  SQL Server Execution Times:
-   CPU time = 1156 ms,  elapsed time = 1223 ms.
+   CPU time = 1218 ms,  elapsed time = 1314 ms.
 
 Caso: nombre; repeticion: 2
 SQL Server parse and compile time:
@@ -329,10 +329,10 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 1156 ms,  elapsed time = 1235 ms.
+   CPU time = 1188 ms,  elapsed time = 1280 ms.
 
  SQL Server Execution Times:
-   CPU time = 1156 ms,  elapsed time = 1235 ms.
+   CPU time = 1188 ms,  elapsed time = 1280 ms.
 
 Caso: nombre; repeticion: 3
 SQL Server parse and compile time:
@@ -353,7 +353,7 @@ Table 'Pedidos'. Scan count 1, logical reads 622, physical reads 0, page server 
 Table 'Clientes'. Scan count 1, logical reads 77, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 1125 ms,  elapsed time = 1193 ms.
+   CPU time = 1203 ms,  elapsed time = 1282 ms.
 
  SQL Server Execution Times:
-   CPU time = 1125 ms,  elapsed time = 1193 ms.
+   CPU time = 1203 ms,  elapsed time = 1283 ms.
